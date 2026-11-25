@@ -1,0 +1,67 @@
+# TaskFlow — Render Blueprint (free demo)
+# Apply with: Render Dashboard -> New -> Blueprint -> connect this repo.
+# The database is NOT Render Postgres (its free DB expires after 30 days).
+# Use Neon (free, no expiry) and paste its pooled connection details below.
+# Docs: DEPLOY.md in this folder.
+services:
+  - type: web
+    name: taskflow
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    # Render sleeps free services after 15 min idle; first visit wakes it
+    # in ~30-60 seconds. That is expected on the free plan.
+    envVars:
+      - key: APP_NAME
+        value: TaskFlow
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      # Leave APP_URL unset: entrypoint.sh sets it from RENDER_EXTERNAL_URL.
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_SSLMODE
+        value: require
+      # Fill these four from Neon -> Connection Details -> Pooled connection.
+      # In the Render dashboard they are marked "sync: false" (you type them).
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: LOG_LEVEL
+        value: warning
+      - key: MAIL_MAILER
+        value: log
+
+# Optional, after the demo works. These run the two daily jobs from
+# routes/console.php (sprint snapshots 23:55, recurring tasks 00:05).
+# Uncomment only if you need them — each cron job also uses free hours.
+#  - type: cron
+#    name: taskflow-sprint-snapshots
+#    env: docker
+#    plan: free
+#    dockerfilePath: ./Dockerfile
+#    schedule: "55 23 * * *"
+#    command: php artisan cycles:snapshot-active
+#  - type: cron
+#    name: taskflow-recurring-tasks
+#    env: docker
+#    plan: free
+#    dockerfilePath: ./Dockerfile
+#    schedule: "5 0 * * *"
+#    command: php artisan tasks:generate-recurring
