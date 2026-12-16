@@ -178,7 +178,7 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
     #[Computed]
     public function activities()
     {
-        return $this->task?->activities()->with('actor')->latest()->limit(50)->get() ?? collect();
+        return $this->task?->activities()->with('actor')->latest()->latest('id')->limit(50)->get() ?? collect();
     }
 
     public function addComment(): void

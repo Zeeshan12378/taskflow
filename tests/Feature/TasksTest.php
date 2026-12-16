@@ -81,7 +81,7 @@ class TasksTest extends TestCase
         ]);
         $this->assertSame(
             ['from' => null, 'to' => 'Needs review'],
-            $task->activities()->where('action', 'updated')->latest()->firstOrFail()->details['labels'],
+            $task->activities()->where('action', 'updated')->latest('id')->firstOrFail()->details['labels'],
         );
 
         Livewire::actingAs($user)
@@ -94,7 +94,7 @@ class TasksTest extends TestCase
             'project_label_id' => $label->id,
             'task_id' => $task->id,
         ]);
-        $this->assertSame('cleared labels', $task->activities()->where('action', 'updated')->latest()->firstOrFail()->summary());
+        $this->assertSame('cleared labels', $task->activities()->where('action', 'updated')->latest('id')->firstOrFail()->summary());
 
         Livewire::actingAs($user)
             ->test('tasks.form', ['project' => $project->id])
@@ -1364,7 +1364,7 @@ class TasksTest extends TestCase
 
         Livewire::actingAs($user)
             ->test('tasks.index')
-            ->set('search', 'launch')
+            ->set('search', 'LAUNCH')
             ->set('priorityFilter', $task->priority)
             ->assertSee('Write launch notes')
             ->assertDontSee('Write private launch notes');

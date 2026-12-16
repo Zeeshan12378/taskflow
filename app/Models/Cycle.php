@@ -46,9 +46,9 @@ class Cycle extends Model
         $metrics = $this->tasks()
             ->join('project_statuses', 'tasks.project_status_id', '=', 'project_statuses.id')
             ->selectRaw('COUNT(tasks.id) AS total_tasks')
-            ->selectRaw('SUM(CASE WHEN project_statuses.is_complete = 1 THEN 1 ELSE 0 END) AS completed_tasks')
+            ->selectRaw('SUM(CASE WHEN project_statuses.is_complete = ? THEN 1 ELSE 0 END) AS completed_tasks', [true])
             ->selectRaw('COALESCE(SUM(tasks.story_points), 0) AS total_story_points')
-            ->selectRaw('COALESCE(SUM(CASE WHEN project_statuses.is_complete = 1 THEN tasks.story_points ELSE 0 END), 0) AS completed_story_points')
+            ->selectRaw('COALESCE(SUM(CASE WHEN project_statuses.is_complete = ? THEN tasks.story_points ELSE 0 END), 0) AS completed_story_points', [true])
             ->first();
 
         CycleSnapshot::query()->insertOrIgnore([[

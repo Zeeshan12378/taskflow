@@ -37,7 +37,7 @@ new #[Layout('layouts.app')] #[Title('Project list · TaskFlow')] class extends 
 
         if (trim($this->search) !== '') {
             $term = '%'.trim($this->search).'%';
-            $query->where(fn (Builder $builder) => $builder->where('title', 'like', $term)->orWhere('description', 'like', $term));
+            $query->where(fn (Builder $builder) => $builder->whereLike('title', $term)->orWhereLike('description', $term));
         }
 
         if ($this->statusFilter !== 'all') {

@@ -192,7 +192,7 @@ new #[Layout('layouts.app')] #[Title('Tasks · TaskFlow')] class extends Compone
             ->with($relationships)
             ->when(trim($this->search) !== '', function (Builder $query): void {
                 $term = '%'.trim($this->search).'%';
-                $query->where(fn (Builder $query) => $query->where('title', 'like', $term)->orWhere('description', 'like', $term));
+                $query->where(fn (Builder $query) => $query->whereLike('title', $term)->orWhereLike('description', $term));
             })
             ->when($this->projectFilter !== 'all' && ctype_digit($this->projectFilter), fn (Builder $query) => $query->where('project_id', (int) $this->projectFilter))
             ->when(in_array($this->priorityFilter, Task::PRIORITIES, true), fn (Builder $query) => $query->where('priority', $this->priorityFilter))

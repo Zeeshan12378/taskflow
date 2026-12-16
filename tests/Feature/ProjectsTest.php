@@ -311,7 +311,7 @@ class ProjectsTest extends TestCase
 
         Livewire::actingAs($user)
             ->test('projects.index')
-            ->set('search', 'Launch')
+            ->set('search', 'launch')
             ->assertSee('Launch plan')
             ->assertDontSee('Launch plan private');
     }

@@ -94,8 +94,8 @@ new #[Layout('layouts.app')] #[Title('Project board · TaskFlow')] class extends
         if (trim($this->search) !== '') {
             $term = '%'.trim($this->search).'%';
             $search = trim($this->search);
-            $query->where(fn (Builder $query) => $query->where('title', 'like', $term)
-                ->orWhere('description', 'like', $term)
+            $query->where(fn (Builder $query) => $query->whereLike('title', $term)
+                ->orWhereLike('description', $term)
                 ->when(ctype_digit($search), fn (Builder $query) => $query->orWhereKey((int) $search)));
         }
 
