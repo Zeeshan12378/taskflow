@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\TaskNotification;
+use App\Support\RichText;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -214,6 +215,7 @@ class Task extends Model
             'priority', 'type' => ucfirst((string) $value),
             'story_points' => (string) $value.' points',
             'due_date' => (string) $value,
+            'description', 'blocked_reason' => RichText::plainText((string) $value),
             default => (string) $value,
         };
     }

@@ -12,7 +12,7 @@ The current editor is a dependency-free, contenteditable Blade component with fo
 
 ## Stack and repository map
 
-- PHP 8.3+, Laravel 13, Livewire 4, Tailwind CSS 4, Vite, SQLite locally.
+- PHP 8.4+, Laravel 13, Livewire 4, Tailwind CSS 4, Vite, SQLite locally.
 - Composer dependencies are in `composer.json`; frontend dependencies are in `package.json`. Avoid adding a package unless it solves a concrete requirement.
 - NativePHP mobile packages are currently Composer dependencies; inspect the mobile code and requirements before expanding that surface.
 - `routes/web.php`: public pages and authenticated route registration. Routed app pages use `Route::livewire`.

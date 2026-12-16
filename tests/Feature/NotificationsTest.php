@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Project;
-use App\Models\Task;
 use App\Models\User;
 use App\Notifications\TaskNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -44,7 +43,7 @@ class NotificationsTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame(2, $assignee->notifications()->count());
-        $this->assertTrue($assignee->notifications()->whereJsonContains('data->kind', 'updated')->exists());
+        $this->assertContains('updated', $assignee->notifications()->get()->pluck('data.kind'));
 
         $this->actingAs($assignee)
             ->get(route('notifications.index'))

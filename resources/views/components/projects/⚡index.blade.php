@@ -53,8 +53,8 @@ new #[Layout('layouts.app')] #[Title('Projects · TaskFlow')] class extends Comp
                 $term = '%'.trim($this->search).'%';
 
                 $query->where(function (Builder $query) use ($term): void {
-                    $query->where('name', 'like', $term)
-                        ->orWhere('description', 'like', $term);
+                    $query->whereLike('name', $term)
+                        ->orWhereLike('description', $term);
                 });
             })
             ->when(in_array($this->statusFilter, ['active', 'archived'], true), fn (Builder $query) => $query->where('status', $this->statusFilter))

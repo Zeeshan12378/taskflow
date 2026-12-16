@@ -1,14 +1,14 @@
 # TaskFlow — Render Blueprint (free demo)
 # Apply with: Render Dashboard -> New -> Blueprint -> connect this repo.
 # The database is NOT Render Postgres (its free DB expires after 30 days).
-# Use Neon (free, no expiry) and paste its pooled connection details below.
-# Docs: DEPLOY.md in this folder.
+# Use Neon (free, no expiry) and paste its direct (not pooled) connection details below.
 services:
   - type: web
     name: taskflow
-    env: docker
+    runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
     # Render sleeps free services after 15 min idle; first visit wakes it
     # in ~30-60 seconds. That is expected on the free plan.
     envVars:
@@ -18,6 +18,7 @@ services:
         value: production
       - key: APP_DEBUG
         value: "false"
+      # entrypoint.sh adds the "base64:" prefix Laravel expects.
       - key: APP_KEY
         generateValue: true
       # Leave APP_URL unset: entrypoint.sh sets it from RENDER_EXTERNAL_URL.
@@ -25,7 +26,7 @@ services:
         value: pgsql
       - key: DB_SSLMODE
         value: require
-      # Fill these four from Neon -> Connection Details -> Pooled connection.
+      # Fill these four from Neon -> Connect, with "Connection pooling" off.
       # In the Render dashboard they are marked "sync: false" (you type them).
       - key: DB_HOST
         sync: false
@@ -39,14 +40,23 @@ services:
         sync: false
       - key: SESSION_DRIVER
         value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
       - key: CACHE_STORE
         value: database
       - key: QUEUE_CONNECTION
         value: database
+      # Send errors to the Render log viewer.
+      - key: LOG_CHANNEL
+        value: stderr
       - key: LOG_LEVEL
         value: warning
       - key: MAIL_MAILER
         value: log
+      # Loads the demo team at startup and resets it when it is over 6 hours old.
+      # The login is public (see DemoSeeder). Set to "false" for real use.
+      - key: DEMO_DATA
+        value: "true"
 
 # Optional, after the demo works. These run the two daily jobs from
 # routes/console.php (sprint snapshots 23:55, recurring tasks 00:05).
