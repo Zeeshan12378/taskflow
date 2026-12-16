@@ -2,7 +2,6 @@
 # Apply with: Render Dashboard -> New -> Blueprint -> connect this repo.
 # The database is NOT Render Postgres (its free DB expires after 30 days).
 # Use Neon (free, no expiry) and paste its direct (not pooled) connection details below.
-# Docs: DEPLOY.md in this folder.
 services:
   - type: web
     name: taskflow
@@ -54,6 +53,10 @@ services:
         value: warning
       - key: MAIL_MAILER
         value: log
+      # Loads the demo team at startup and resets it when it is over 6 hours old.
+      # The login is public (see DemoSeeder). Set to "false" for real use.
+      - key: DEMO_DATA
+        value: "true"
 
 # Optional, after the demo works. These run the two daily jobs from
 # routes/console.php (sprint snapshots 23:55, recurring tasks 00:05).

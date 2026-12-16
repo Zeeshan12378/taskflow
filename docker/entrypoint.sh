@@ -38,6 +38,12 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
+# Demo data is optional, so a failure here must not stop the site.
+if [ "$DEMO_DATA" = "true" ]; then
+    php artisan db:seed --class=DemoSeeder --force --no-interaction \
+        || echo "Demo data could not be loaded." >&2
+fi
+
 # The commands above run as root. Apache runs as www-data and must be able to
 # write compiled views, cache files and logs.
 chown -R www-data:www-data storage bootstrap/cache
