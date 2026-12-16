@@ -24,7 +24,7 @@ For an AI-oriented architecture and continuation guide, read [docs/AI_HANDOFF.md
 
 ## Requirements
 
-- PHP 8.3 or later and Composer
+- PHP 8.4.1 or later and Composer
 - Node.js and npm
 - SQLite with the PDO SQLite PHP extension
 

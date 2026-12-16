@@ -1,10 +1,35 @@
-# TaskFlow — Render (free) + Neon Postgres
-# Multi-stage: Node builds Vite assets, Composer installs PHP deps,
-# final image is PHP 8.3 + Apache serving Laravel's public/ directory.
-# No APP_KEY / DB password is baked into this image — Render supplies
-# all secrets as environment variables at runtime.
+# TaskFlow: Render (free) + Neon Postgres
+#
+# base    PHP 8.4 + Apache with the extensions the app needs
+# vendor  Composer packages, installed on that same PHP so versions are checked
+# assets  Vite/Tailwind build
+# final   base + app code + vendor + built assets
+#
+# No APP_KEY or database password is baked into the image. Render supplies
+# every secret as an environment variable when the container starts.
 
-# ---------- Stage 1: frontend assets ----------
+# ---------- Stage 1: PHP + Apache ----------
+# composer.lock needs PHP 8.4.1 or newer.
+FROM php:8.4-apache-bookworm AS base
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git unzip libzip-dev libicu-dev libpq-dev libpng-dev \
+        libonig-dev libxml2-dev curl ca-certificates \
+    && docker-php-ext-install -j"$(nproc)" \
+        pdo_pgsql pgsql bcmath intl zip gd mbstring exif pcntl opcache \
+    && a2enmod rewrite headers \
+    && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && rm -rf /var/lib/apt/lists/*
+
+# ---------- Stage 2: PHP dependencies ----------
+FROM base AS vendor
+WORKDIR /app
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY composer.json composer.lock ./
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction \
+    --no-progress --optimize-autoloader --no-scripts
+
+# ---------- Stage 3: frontend assets ----------
 FROM node:22-bookworm-slim AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -12,44 +37,29 @@ RUN npm ci --no-audit --no-fund
 COPY resources resources/
 COPY vite.config.js ./
 COPY public public/
+# app.css also scans Laravel's pagination views for Tailwind classes.
+COPY --from=vendor /app/vendor/laravel/framework/src/Illuminate/Pagination \
+    vendor/laravel/framework/src/Illuminate/Pagination
 RUN npm run build
 
-# ---------- Stage 2: PHP dependencies ----------
-FROM composer:2 AS vendor
-WORKDIR /app
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --no-progress \
-    --optimize-autoloader --no-scripts
+# ---------- Stage 4: runtime ----------
+FROM base
 
-# ---------- Stage 3: runtime ----------
-FROM php:8.3-apache-bookworm
-
-# System deps + PHP extensions Laravel 13 needs, plus pdo_pgsql for Neon.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        git unzip libzip-dev libicu-dev libpq-dev libpng-dev \
-        libonig-dev libxml2-dev curl ca-certificates \
-    && docker-php-ext-install -j"$(nproc)" \
-        pdo_pgsql pgsql bcmath intl zip gd mbstring exif pcntl \
-    && a2enmod rewrite headers \
-    && rm -rf /var/lib/apt/lists/*
-
-# Apache: serve Laravel's public/ folder, allow .htaccess, listen on $PORT.
-ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
-        /etc/apache2/sites-available/*.conf \
-    && sed -ri -e 's!Listen 80!Listen ${PORT:-80}!g' /etc/apache2/ports.conf \
-    && sed -ri -e 's!<VirtualHost \*:80>!<VirtualHost *:${PORT:-80}>!g' \
+# Serve Laravel's public/ folder. The port is set in entrypoint.sh, because
+# Render only provides $PORT when the container starts.
+RUN sed -ri -e 's!/var/www/html!/var/www/html/public!g' \
         /etc/apache2/sites-available/000-default.conf
+
+# The free plan has 512 MB of memory, so cap the number of Apache workers.
+COPY docker/apache-mpm.conf /etc/apache2/mods-available/mpm_prefork.conf
 
 WORKDIR /var/www/html
 
-# App code (vendor + built assets copied from the earlier stages).
 COPY --chown=www-data:www-data . .
 COPY --from=vendor --chown=www-data:www-data /app/vendor ./vendor
 COPY --from=assets --chown=www-data:www-data /app/public/build ./public/build
 
-# Writable Laravel dirs. No .env file is copied in — Render provides env vars.
-RUN mkdir -p storage/framework/cache storage/framework/sessions \
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions \
         storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache

@@ -1,29 +1,45 @@
 #!/bin/sh
 # TaskFlow entrypoint (Render).
-# Runs on every container start, with Render's env vars already set.
-# It does NOT seed demo data — run that once by hand (see DEPLOY.md).
+# Runs on every container start, with Render's environment variables set.
 set -e
 
-# Render gives us the public URL after the first deploy; use it as APP_URL
-# so links, Livewire and asset URLs are correct. Skip if already set.
+# Use Render's public URL as APP_URL unless one is set by hand.
 if [ -n "$RENDER_EXTERNAL_URL" ] && [ -z "$APP_URL" ]; then
     export APP_URL="$RENDER_EXTERNAL_URL"
 fi
 
-# Apache must listen on Render's $PORT (default 80 locally).
+# Render's generateValue makes a bare base64 key (44 characters). Laravel only
+# decodes it when it starts with "base64:".
+if [ "${#APP_KEY}" -eq 44 ]; then
+    export APP_KEY="base64:${APP_KEY}"
+fi
+
+# Apache must listen on Render's $PORT (80 by default elsewhere).
 PORT="${PORT:-80}"
-sed -ri -e "s!Listen [0-9]+!Listen ${PORT}!g" /etc/apache2/ports.conf
-sed -ri -e "s!<VirtualHost \*:[0-9]+>!<VirtualHost *:${PORT}>!g" \
-    /etc/apache2/sites-available/000-default.conf
+APACHE_DIR="${APACHE_CONFDIR:-/etc/apache2}"
+sed -ri -e "s!^Listen [0-9]+!Listen ${PORT}!" "${APACHE_DIR}/ports.conf"
+sed -ri -e "s!<VirtualHost \*:[0-9]+>!<VirtualHost *:${PORT}>!" \
+    "${APACHE_DIR}/sites-available/000-default.conf"
 
-# Wait briefly for Neon to accept connections (it scales to zero when idle).
-# If the DB is not up yet, the migrate below will fail and Render retries.
-php artisan migrate --force --no-interaction
+# Neon sleeps when idle, so give the database a few chances to wake up.
+attempt=1
+until php artisan migrate --force --no-interaction; do
+    if [ "$attempt" -ge 5 ]; then
+        echo "Database migration failed after ${attempt} attempts." >&2
+        exit 1
+    fi
+    attempt=$((attempt + 1))
+    echo "Migration failed, retrying in 3 seconds (attempt ${attempt} of 5)." >&2
+    sleep 3
+done
 
-# Link public storage (harmless if it already exists) and warm the caches.
-php artisan storage:link || true
+php artisan storage:link --force
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+
+# The commands above run as root. Apache runs as www-data and must be able to
+# write compiled views, cache files and logs.
+chown -R www-data:www-data storage bootstrap/cache
 
 exec "$@"
