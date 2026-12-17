@@ -4,6 +4,7 @@ use App\Actions\Cycles\CompleteCycle;
 use App\Actions\Cycles\PlanCycle;
 use App\Actions\Cycles\StartCycle;
 use App\Actions\Invitations\InvitePerson;
+use App\Actions\Teams\HandOffWork;
 use App\Enums\CycleStartResult;
 use App\Enums\Role;
 use App\Models\Invitation;
@@ -50,6 +51,10 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
 
     public string $statusType = 'success';
 
+    public string $awayUntil = '';
+
+    public string $awayBackupId = '';
+
     public function mount(int $team): void
     {
         $record = auth()->user()->teams()->findOrFail($team);
@@ -95,6 +100,7 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
                     ->whereHas('status', fn ($status) => $status->where('is_complete', false))
                     ->whereDate('due_date', '<', today()),
             ])
+            ->with('awayBackup:id,name')
             ->orderBy('name')
             ->get();
     }
@@ -402,6 +408,40 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
         $this->redirectRoute('teams.index');
     }
 
+    /**
+     * Hands the signed-in member's open team tasks to a backup while they are away.
+     */
+    public function handOff(HandOffWork $handOffWork): void
+    {
+        $team = $this->team;
+        $memberIds = array_map('intval', $team->members()->pluck('users.id')->all());
+        abort_unless(in_array(auth()->id(), $memberIds, true), 403);
+
+        $validated = $this->validate([
+            'awayUntil' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:'.today()->addDays(90)->toDateString()],
+            'awayBackupId' => ['required', 'integer', Rule::in(array_values(array_diff($memberIds, [auth()->id()])))],
+        ], [
+            'awayUntil.before_or_equal' => 'Pick a return date within the next 90 days.',
+            'awayBackupId.in' => 'Pick a teammate on this team.',
+        ], ['awayUntil' => 'return date', 'awayBackupId' => 'backup']);
+
+        $backup = User::query()->findOrFail((int) $validated['awayBackupId']);
+        $handed = $handOffWork->handle($team, auth()->user(), $backup, \Carbon\CarbonImmutable::parse($validated['awayUntil']));
+
+        $this->reset('awayUntil', 'awayBackupId');
+        unset($this->membersWithWorkload, $this->memberCapacity, $this->checkIns);
+        $this->feedback($handed === 0
+            ? 'You are marked away. You had no open tasks here to hand over.'
+            : 'You are marked away. '.$handed.' open '.Str::plural('task', $handed).' moved to '.$backup->name.'.');
+    }
+
+    public function comeBack(HandOffWork $handOffWork): void
+    {
+        $handOffWork->endAway(auth()->user());
+        unset($this->membersWithWorkload);
+        $this->feedback('Welcome back. Tasks your backup picked up stay with them until you move them back.');
+    }
+
     private function feedback(string $message, string $type = 'success'): void
     {
         $this->statusMessage = $message;
@@ -618,6 +658,37 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
                 </section>
             @endcan
 
+            @php($me = auth()->user())
+            <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-soft" aria-labelledby="handoff-heading">
+                <h2 id="handoff-heading" class="text-base font-semibold text-slate-900">Going away?</h2>
+                @if ($me->isAway())
+                    <p class="mt-1 text-sm text-slate-600">You're away until {{ $me->away_until->format('M j') }}{{ $me->awayBackup ? ', and '.$me->awayBackup->name.' is covering' : '' }}.</p>
+                    <button type="button" wire:click="comeBack" class="mt-3 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">I'm back</button>
+                @elseif ($this->team->members->count() > 1)
+                    <p class="mt-1 text-xs text-slate-500">Hand your open tasks here to a teammate, so nothing waits on you while you're out.</p>
+                    <form wire:submit="handOff" class="mt-3 space-y-2">
+                        <div>
+                            <label for="away-until" class="block text-xs font-medium text-slate-700">Back on</label>
+                            <input id="away-until" type="date" wire:model="awayUntil" min="{{ today()->toDateString() }}" class="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-soft outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10">
+                            @error('awayUntil') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="away-backup" class="block text-xs font-medium text-slate-700">Backup</label>
+                            <select id="away-backup" wire:model="awayBackupId" class="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-soft outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10">
+                                <option value="">Choose a teammate</option>
+                                @foreach ($this->team->members->where('id', '!=', $me->id)->sortBy('name') as $teammate)
+                                    <option value="{{ $teammate->id }}">{{ $teammate->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('awayBackupId') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="handOff" class="w-full rounded-full bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">Hand off my work</button>
+                    </form>
+                @else
+                    <p class="mt-1 text-xs text-slate-500">Invite a teammate to hand your work to them while you're out.</p>
+                @endif
+            </section>
+
             <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-soft" aria-labelledby="quiet-credit-heading">
                 <h2 id="quiet-credit-heading" class="text-base font-semibold text-slate-900">Quiet credit</h2>
                 <p class="mt-1 text-xs text-slate-500">Reviews, helpful comments and unblocked teammates in the last 7 days: the work boards don't show.</p>
@@ -638,7 +709,7 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
                 <ul class="mt-3 divide-y divide-slate-100">
                     @foreach ($this->membersWithWorkload as $member)
                         <li wire:key="team-member-{{ $member->id }}" class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                            <div class="flex min-w-0 items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-700">{{ strtoupper(substr($member->name, 0, 1)) }}</span><span class="min-w-0"><span class="block truncate text-sm font-medium text-slate-900">{{ $member->name }}@if ($member->id === auth()->id()) <span class="text-xs text-slate-500">(you)</span>@endif</span><span class="block truncate text-xs text-slate-500">{{ $member->email }} · {{ $member->team_open_tasks_count }} open · {{ $member->team_overdue_tasks_count }} overdue</span>@if ($member->isFocusing())<span class="mr-1 mt-1 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">Focusing · back in {{ (int) ceil(now()->diffInMinutes($member->focus_until)) }} min</span>@endif @if ($this->memberCapacity[$member->id]['busy'] ?? false)<span title="{{ $this->memberCapacity[$member->id]['open_tasks'] }} open tasks, {{ $this->memberCapacity[$member->id]['week_points'] }} points due this week" class="mt-1 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">At capacity</span>@endif</span></div>
+                            <div class="flex min-w-0 items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-700">{{ strtoupper(substr($member->name, 0, 1)) }}</span><span class="min-w-0"><span class="block truncate text-sm font-medium text-slate-900">{{ $member->name }}@if ($member->id === auth()->id()) <span class="text-xs text-slate-500">(you)</span>@endif</span><span class="block truncate text-xs text-slate-500">{{ $member->email }} · {{ $member->team_open_tasks_count }} open · {{ $member->team_overdue_tasks_count }} overdue</span>@if ($member->isAway())<span class="mr-1 mt-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">Away until {{ $member->away_until->format('M j') }}{{ $member->awayBackup ? ' · '.$member->awayBackup->name.' covering' : '' }}</span>@endif @if ($member->isFocusing())<span class="mr-1 mt-1 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">Focusing · back in {{ (int) ceil(now()->diffInMinutes($member->focus_until)) }} min</span>@endif @if ($this->memberCapacity[$member->id]['busy'] ?? false)<span title="{{ $this->memberCapacity[$member->id]['open_tasks'] }} open tasks, {{ $this->memberCapacity[$member->id]['week_points'] }} points due this week" class="mt-1 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">At capacity</span>@endif</span></div>
                             <div class="flex shrink-0 items-center gap-2">
                                 @if ($member->id === $this->team->owner_id)
                                     <span class="text-xs font-semibold text-indigo-600">Owner</span>
