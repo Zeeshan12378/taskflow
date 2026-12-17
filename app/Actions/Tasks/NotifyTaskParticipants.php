@@ -94,7 +94,7 @@ class NotifyTaskParticipants
      */
     private function mentionedIds(TaskActivity $activity): array
     {
-        return array_map('intval', $activity->details['mentioned_ids'] ?? []);
+        return array_values(array_map('intval', $activity->details['mentioned_ids'] ?? []));
     }
 
     /**
