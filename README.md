@@ -115,6 +115,28 @@ All application routes except the public landing, information, login, and regist
 - Add or update feature tests for behavior and authorization changes. Run relevant tests and `npm run build` after implementation.
 - Keep changes small and reviewable; do not add dependencies or architecture layers without a concrete need.
 
+## Deploying to Vercel
+
+TaskFlow runs on Vercel's Container runtime (beta, all plans) with a Neon Postgres database. `Dockerfile.vercel` builds a FrankenPHP image, and `vercel.json` registers the daily cron jobs.
+
+1. Import the GitHub repository at [vercel.com/new](https://vercel.com/new). Vercel picks the **Container** preset from `Dockerfile.vercel`.
+2. Under **Storage**, add **Neon** from the Marketplace and connect it to the project. This sets `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED`.
+3. Add these environment variables for Production:
+   - `APP_KEY`: the output of `php artisan key:generate --show`
+   - `CRON_SECRET`: a random string of letters and numbers, 16 characters or more
+   - `DEMO_DATA`: `true` to keep a demo workspace refreshed every night (optional)
+   - `MAIL_MAILER` and its credentials, to send real password-reset and verification e-mails (optional; the default writes e-mails to the logs)
+4. In GitHub, go to **Settings → Secrets and variables → Actions** and add `PRODUCTION_DATABASE_URL` with the value of `DATABASE_URL_UNPOOLED`. Then run the **Migrate production database** workflow, ticking *Load the demo workspace* if you want one. After that, the workflow runs on its own whenever a merge to `main` adds a migration.
+5. Deploy. Every push to `main` deploys to production, and every pull request gets a preview URL.
+
+How it runs:
+
+- Instances scale to zero and do not share a disk, so sessions and cache are stored in Postgres, and logs go to Vercel's runtime logs.
+- There is no long-running queue worker, so `QUEUE_CONNECTION=sync` sends task notifications right after the request's transaction commits.
+- Vercel Cron calls `/cron/{task}` with `Authorization: Bearer $CRON_SECRET` in place of `schedule:run`. On the Hobby plan each job runs once a day, at some point within the scheduled hour (UTC).
+
+The Render blueprint (`render.yaml` and `Dockerfile`) still works as an alternative.
+
 ## Documentation
 
 - [AI handoff and project guide](docs/AI_HANDOFF.md)

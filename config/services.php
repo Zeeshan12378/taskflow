@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'cron' => [
+        // Vercel sends this as "Authorization: Bearer <secret>" on every cron call.
+        'secret' => env('CRON_SECRET'),
+        'demo_data' => (bool) env('DEMO_DATA', false),
+    ],
+
 ];

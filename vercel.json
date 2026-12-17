@@ -1,0 +1,9 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": "container",
+    "crons": [
+        { "path": "/cron/snapshot-cycles", "schedule": "0 23 * * *" },
+        { "path": "/cron/generate-recurring-tasks", "schedule": "5 0 * * *" },
+        { "path": "/cron/refresh-demo", "schedule": "0 3 * * *" }
+    ]
+}
