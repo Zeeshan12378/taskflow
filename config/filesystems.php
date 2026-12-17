@@ -69,7 +69,11 @@ return [
             'region' => env('AWS_DEFAULT_REGION'),
             'bucket' => env('AWS_BUCKET'),
             'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT'),
+            // Accept an endpoint pasted without its scheme, such as
+            // s3.us-east-005.backblazeb2.com, since the AWS SDK requires a full URI.
+            'endpoint' => (static fn (?string $endpoint): ?string => $endpoint === null || $endpoint === '' || str_contains($endpoint, '://')
+                ? ($endpoint ?: null)
+                : 'https://'.$endpoint)(env('AWS_ENDPOINT')),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             // Only send checksums when an operation needs them, so S3-compatible
             // stores such as Backblaze B2 accept uploads from newer AWS SDKs.
