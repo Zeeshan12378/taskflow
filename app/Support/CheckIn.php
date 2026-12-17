@@ -69,13 +69,24 @@ class CheckIn
      */
     public static function asText(array $checkIn): string
     {
-        $line = fn (Task $task): string => '- '.$task->issueKey($task->project).' '.$task->title;
-        $section = fn (string $heading, Collection $tasks): string => $heading."\n".($tasks->isEmpty() ? '- Nothing' : $tasks->map($line)->implode("\n"));
-
         return implode("\n\n", [
-            $section('Done since yesterday', $checkIn['done']),
-            $section('Working on', $checkIn['doing']),
-            $section('Blocked', $checkIn['blocked']),
+            self::section('Done since yesterday', $checkIn['done']),
+            self::section('Working on', $checkIn['doing']),
+            self::section('Blocked', $checkIn['blocked']),
         ]);
+    }
+
+    /**
+     * @param  Collection<int, Task>  $tasks
+     */
+    private static function section(string $heading, Collection $tasks): string
+    {
+        if ($tasks->isEmpty()) {
+            return $heading."\n- Nothing";
+        }
+
+        return $heading."\n".$tasks
+            ->map(fn (Task $task): string => '- '.$task->issueKey($task->project).' '.$task->title)
+            ->implode("\n");
     }
 }
