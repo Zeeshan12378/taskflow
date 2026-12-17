@@ -33,6 +33,7 @@ class TaskNotification extends Notification
             'review_assigned' => 'requested you to review a task',
             'commented' => 'commented on a task you are involved in',
             'unblocked' => 'finished the last task blocking yours, so you can start',
+            'mentioned' => 'mentioned you in a comment',
             'nudged' => 'is waiting on this task of yours to finish their own',
             default => 'updated a task you are involved in',
         };

@@ -260,6 +260,16 @@ class Task extends Model
         return $this->belongsToMany(ProjectLabel::class)->withTimestamps()->orderBy('name');
     }
 
+    /**
+     * People who follow this task to hear about its changes and comments.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function watchers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'task_watchers')->withTimestamps();
+    }
+
     /** @return HasMany<TaskComment, $this> */
     public function comments(): HasMany
     {

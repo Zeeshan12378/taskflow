@@ -88,11 +88,22 @@ class NotifyTaskParticipants
     }
 
     /**
+     * People already told about a comment through an @mention, so they get one notification, not two.
+     *
+     * @return array<int, int>
+     */
+    private function mentionedIds(TaskActivity $activity): array
+    {
+        return array_map('intval', $activity->details['mentioned_ids'] ?? []);
+    }
+
+    /**
      * @return list<array{0: string, 1: array<int, int|null>}>
      */
     private function notificationsFor(TaskActivity $activity, Task $task): array
     {
         $changedFields = array_keys($activity->details ?? []);
+        $watcherIds = $task->watchers()->pluck('users.id')->all();
 
         return match ($activity->action) {
             'created' => array_values(array_filter([
@@ -102,9 +113,9 @@ class NotifyTaskParticipants
             'updated' => array_values(array_filter([
                 in_array('assignee_id', $changedFields, true) && $task->assignee_id !== null ? ['assigned', [$task->assignee_id]] : null,
                 in_array('reviewer_id', $changedFields, true) && $task->reviewer_id !== null ? ['review_assigned', [$task->reviewer_id]] : null,
-                array_intersect($changedFields, self::NOTIFIABLE_FIELDS) !== [] ? ['updated', [$task->user_id, $task->assignee_id]] : null,
+                array_intersect($changedFields, self::NOTIFIABLE_FIELDS) !== [] ? ['updated', [$task->user_id, $task->assignee_id, ...$watcherIds]] : null,
             ])),
-            'commented' => [['commented', [$task->user_id, $task->assignee_id, $task->reviewer_id]]],
+            'commented' => [['commented', array_values(array_diff([$task->user_id, $task->assignee_id, $task->reviewer_id, ...$watcherIds], $this->mentionedIds($activity)))]],
             default => [],
         };
     }
