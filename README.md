@@ -127,12 +127,12 @@ Orbitask runs on Vercel's Container runtime (beta, all plans) with a Neon Postgr
    - `CRON_SECRET`: a random string of letters and numbers, 16 characters or more
    - `DEMO_DATA`: `true` to keep a demo workspace refreshed every night (optional)
    - `MAIL_MAILER` and its credentials, to send real invitation, password-reset and verification e-mails (optional; the default writes e-mails to the logs). Any SMTP provider with a free tier works, for example `MAIL_MAILER=smtp` with Brevo or Resend SMTP credentials
-4. In GitHub, go to **Settings → Secrets and variables → Actions** and add `PRODUCTION_DATABASE_URL` with the value of `DATABASE_URL_UNPOOLED`. Then run the **Migrate production database** workflow, ticking *Load the demo workspace* if you want one. After that, the workflow runs on its own whenever a merge to `main` adds a migration.
-5. Deploy. Every push to `main` deploys to production, and every pull request gets a preview URL.
+4. Deploy. Pending migrations run when an instance starts (behind a Postgres advisory lock), and with `DEMO_DATA=true` the demo workspace is loaded on first start. Every push to `main` deploys to production, and every pull request gets a preview URL.
 
 How it runs:
 
 - Instances scale to zero and do not share a disk, so sessions and cache are stored in Postgres, and logs go to Vercel's runtime logs.
+- The **Migrate production database** GitHub workflow is optional: add a `PRODUCTION_DATABASE_URL` secret (the `DATABASE_URL_UNPOOLED` value) if you want migrations to run before a deploy goes live.
 - There is no long-running queue worker, so `QUEUE_CONNECTION=sync` sends task notifications right after the request's transaction commits.
 - Vercel Cron calls `/cron/{task}` with `Authorization: Bearer $CRON_SECRET` in place of `schedule:run`. On the Hobby plan each job runs once a day, at some point within the scheduled hour (UTC).
 
