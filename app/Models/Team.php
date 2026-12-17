@@ -54,7 +54,7 @@ class Team extends Model
             ? $this->members->firstWhere('id', $user->id)
             : $this->members()->whereKey($user->id)->first();
 
-        return $member === null ? null : Role::fromPivot($member->pivot->role);
+        return $member === null ? null : Role::fromPivot($member->getRelation('pivot')->getAttribute('role'));
     }
 
     public function hasMember(User $user): bool

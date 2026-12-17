@@ -110,7 +110,7 @@ class Project extends Model
 
         $roles = array_filter([
             $this->team?->roleFor($user),
-            ($member = $this->members->firstWhere('id', $user->id)) ? Role::fromPivot($member->pivot->role) : null,
+            ($member = $this->members->firstWhere('id', $user->id)) ? Role::fromPivot($member->getRelation('pivot')->getAttribute('role')) : null,
         ]);
 
         return collect($roles)->sortByDesc(fn (Role $role): int => $role->rank())->first();
