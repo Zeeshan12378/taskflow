@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Tasks\MoveTaskToStatus;
+use App\Enums\StatusTransitionBlocker;
 use App\Models\Project;
 use App\Models\ProjectLabel;
 use App\Models\Cycle;
@@ -613,14 +615,13 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
             return;
         }
 
-        if ($field === 'statusId' && $status->requiresReviewer() && $task->reviewer_id === null) {
-            $this->addError('statusId', 'Assign a reviewer before moving this task into review.');
+        $blocker = $field === 'statusId' ? app(MoveTaskToStatus::class)->blocker($task, $status) : null;
 
-            return;
-        }
-
-        if ($field === 'statusId' && $status->isBlocked() && RichText::isEmpty($task->blocked_reason)) {
-            $this->addError('statusId', 'Add a blocked reason before moving this task to Blocked.');
+        if ($blocker !== null) {
+            $this->addError('statusId', match ($blocker) {
+                StatusTransitionBlocker::ReviewerRequired => 'Assign a reviewer before moving this task into review.',
+                StatusTransitionBlocker::BlockedReasonRequired => 'Add a blocked reason before moving this task to Blocked.',
+            });
 
             return;
         }

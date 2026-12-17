@@ -1,12 +1,15 @@
 <?php
 
+use App\Actions\Cycles\CompleteCycle;
+use App\Actions\Cycles\PlanCycle;
+use App\Actions\Cycles\StartCycle;
+use App\Enums\CycleStartResult;
 use App\Models\Project;
 use App\Models\ProjectStatus;
 use App\Models\Cycle;
 use App\Models\Task;
 use App\Models\TaskActivity;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -215,7 +218,7 @@ new #[Layout('layouts.app')] #[Title('Project · TaskFlow')] class extends Compo
         ];
     }
 
-    public function createCycle(): void
+    public function createCycle(PlanCycle $planCycle): void
     {
         $project = $this->project;
         $this->authorize('update', $project);
@@ -227,24 +230,7 @@ new #[Layout('layouts.app')] #[Title('Project · TaskFlow')] class extends Compo
             'cycleEndDate' => ['required', 'date', 'after_or_equal:cycleStartDate'],
         ]);
 
-        $cycle = DB::transaction(function () use ($project, $validated): ?Cycle {
-            Project::query()->whereKey($project->id)->lockForUpdate()->firstOrFail();
-            $overlaps = $project->cycles()
-                ->whereDate('start_date', '<=', $validated['cycleEndDate'])
-                ->whereDate('end_date', '>=', $validated['cycleStartDate'])
-                ->exists();
-
-            if ($overlaps) {
-                return null;
-            }
-
-            return $project->cycles()->create([
-                'name' => $validated['cycleName'],
-                'goal' => filled($validated['cycleGoal'] ?? null) ? trim($validated['cycleGoal']) : null,
-                'start_date' => $validated['cycleStartDate'],
-                'end_date' => $validated['cycleEndDate'],
-            ]);
-        });
+        $cycle = $planCycle->handle($project, $validated['cycleName'], $validated['cycleGoal'] ?? null, $validated['cycleStartDate'], $validated['cycleEndDate']);
 
         if ($cycle === null) {
             $this->addError('cycleStartDate', 'Sprint dates cannot overlap another sprint for this project.');
@@ -259,7 +245,7 @@ new #[Layout('layouts.app')] #[Title('Project · TaskFlow')] class extends Compo
         unset($this->cycles, $this->cycleVelocity);
     }
 
-    public function startCycle(int $cycleId): void
+    public function startCycle(StartCycle $startCycle, int $cycleId): void
     {
         $project = $this->project;
         $this->authorize('update', $project);
@@ -277,39 +263,18 @@ new #[Layout('layouts.app')] #[Title('Project · TaskFlow')] class extends Compo
         $this->cycleGoals[$cycleId] = $goal;
         $this->validate(['cycleGoals.'.$cycleId => ['required', 'string', 'max:500']]);
 
-        if ($cycle->end_date->lt(today())) {
-            $this->cycleStatusMessage = 'This sprint has already passed. Update its dates before starting it.';
-            $this->cycleStatusType = 'error';
+        $result = $startCycle->handle($project, $cycle, $goal);
 
-            return;
-        }
-
-        $started = DB::transaction(function () use ($project, $cycle, $goal): bool {
-            Project::query()->whereKey($project->id)->lockForUpdate()->firstOrFail();
-
-            if ($project->cycles()->where('status', 'active')->exists()) {
-                return false;
-            }
-
-            $cycle->update(['goal' => $goal, 'status' => 'active', 'started_at' => now()]);
-            $cycle->recordSnapshot(today(), 'start');
-
-            return true;
-        });
-
-        if (! $started) {
-            $this->cycleStatusMessage = 'Complete the active project sprint before starting another one.';
-            $this->cycleStatusType = 'error';
-
-            return;
-        }
-
-        $this->cycleStatusMessage = $cycle->name.' started.';
-        $this->cycleStatusType = 'success';
+        $this->cycleStatusMessage = match ($result) {
+            CycleStartResult::Started => $cycle->name.' started.',
+            CycleStartResult::AlreadyEnded => 'This sprint has already passed. Update its dates before starting it.',
+            CycleStartResult::AnotherCycleActive => 'Complete the active project sprint before starting another one.',
+        };
+        $this->cycleStatusType = $result === CycleStartResult::Started ? 'success' : 'error';
         unset($this->cycles, $this->cycleVelocity);
     }
 
-    public function completeCycle(int $cycleId): void
+    public function completeCycle(CompleteCycle $completeCycle, int $cycleId): void
     {
         $project = $this->project;
         $this->authorize('update', $project);
@@ -317,13 +282,7 @@ new #[Layout('layouts.app')] #[Title('Project · TaskFlow')] class extends Compo
         abort_unless($cycle->status === 'active', 422);
 
         $target = (string) ($this->rolloverTargets[$cycleId] ?? 'backlog');
-        $allowedTargets = ['backlog', ...$project->cycles()
-            ->where('status', 'planned')
-            ->whereDate('end_date', '>=', today())
-            ->where('id', '!=', $cycle->id)
-            ->pluck('id')
-            ->map(fn ($id) => (string) $id)
-            ->all()];
+        $allowedTargets = ['backlog', ...array_map('strval', $completeCycle->rolloverCycleIds($project, $cycle))];
 
         if (! in_array($target, $allowedTargets, true)) {
             $this->addError('rolloverTargets.'.$cycleId, 'Choose the backlog or an upcoming sprint from this project.');
@@ -331,20 +290,7 @@ new #[Layout('layouts.app')] #[Title('Project · TaskFlow')] class extends Compo
             return;
         }
 
-        $openTaskCount = 0;
-        DB::transaction(function () use ($cycle, $target, &$openTaskCount): void {
-            $cycle->recordSnapshot(today(), 'completion');
-            $openTasks = $cycle->tasks()
-                ->whereHas('status', fn (Builder $status) => $status->where('is_complete', false))
-                ->get();
-            $openTaskCount = $openTasks->count();
-
-            foreach ($openTasks as $task) {
-                $task->update(['cycle_id' => $target === 'backlog' ? null : (int) $target]);
-            }
-
-            $cycle->update(['status' => 'completed', 'completed_at' => now()]);
-        });
+        $openTaskCount = $completeCycle->handle($cycle, $target === 'backlog' ? null : (int) $target);
 
         $this->cycleStatusMessage = $openTaskCount === 0
             ? $cycle->name.' completed.'
