@@ -4,7 +4,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Profile · TaskFlow')] class extends Component
+new #[Layout('layouts.app')] #[Title('Profile · Orbitask')] class extends Component
 {
     //
 };
@@ -19,7 +19,7 @@ new #[Layout('layouts.app')] #[Title('Profile · TaskFlow')] class extends Compo
             <p class="text-sm font-medium text-indigo-600 dark:text-indigo-400">Account</p>
             <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Your profile</h1>
             <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                These are the details associated with your TaskFlow account.
+                These are the details associated with your Orbitask account.
             </p>
         </div>
 

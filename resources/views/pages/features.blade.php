@@ -1,6 +1,6 @@
 @extends('layouts.marketing')
 
-@section('title', 'Features · TaskFlow')
+@section('title', 'Features · Orbitask')
 
 @section('content')
     <section class="relative isolate overflow-hidden border-b border-slate-200 dark:border-slate-800">
@@ -9,7 +9,7 @@
             <span class="text-sm font-semibold uppercase tracking-[.16em] text-indigo-600 dark:text-indigo-300">Features</span>
             <h1 class="mx-auto mt-4 max-w-3xl text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl dark:text-white">A flexible workspace for the work ahead</h1>
             <p class="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">Plan projects, keep tasks organized, and make progress visible with tools that stay simple and focused.</p>
-            <a href="{{ route('register') }}" class="mt-8 inline-flex rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">Start using TaskFlow</a>
+            <a href="{{ route('register') }}" class="mt-8 inline-flex rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">Start using Orbitask</a>
         </div>
     </section>
 
@@ -21,7 +21,7 @@
                 ['Move tasks through the work', 'View tasks on a visual board and change their status with drag and drop or the accessible status selector.'],
                 ['Priorities and due dates', 'Set task priority and due dates so the next important action is easier to spot.'],
                 ['A focused task list', 'Review tasks together and use search and filters to find the work you need.'],
-                ['A workspace that adapts', 'Use TaskFlow on desktop or mobile, with a light or dark theme to suit your preference.'],
+                ['A workspace that adapts', 'Use Orbitask on desktop or mobile, with a light or dark theme to suit your preference.'],
             ] as [$title, $description])
                 <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-400/10 dark:text-indigo-300"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/></svg></span>

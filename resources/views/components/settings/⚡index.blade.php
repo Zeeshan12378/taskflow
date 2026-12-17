@@ -8,7 +8,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Settings · TaskFlow')] class extends Component
+new #[Layout('layouts.app')] #[Title('Settings · Orbitask')] class extends Component
 {
     #[Url(as: 'tab', history: true)]
     public string $activeTab = 'general';
@@ -179,7 +179,7 @@ new #[Layout('layouts.app')] #[Title('Settings · TaskFlow')] class extends Comp
                 <div>
                     <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Appearance</h2>
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                        Choose how TaskFlow looks. Your preference is saved to your account.
+                        Choose how Orbitask looks. Your preference is saved to your account.
                     </p>
                 </div>
 
@@ -187,7 +187,7 @@ new #[Layout('layouts.app')] #[Title('Settings · TaskFlow')] class extends Comp
                     <button
                         type="button"
                         wire:click="setTheme('light')"
-                        x-on:click="window.TaskFlow.applyTheme('light')"
+                        x-on:click="window.Orbitask.applyTheme('light')"
                         aria-pressed="{{ $theme === 'light' ? 'true' : 'false' }}"
                         @class([
                             'rounded-xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900',
@@ -220,7 +220,7 @@ new #[Layout('layouts.app')] #[Title('Settings · TaskFlow')] class extends Comp
                     <button
                         type="button"
                         wire:click="setTheme('dark')"
-                        x-on:click="window.TaskFlow.applyTheme('dark')"
+                        x-on:click="window.Orbitask.applyTheme('dark')"
                         aria-pressed="{{ $theme === 'dark' ? 'true' : 'false' }}"
                         @class([
                             'rounded-xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900',
@@ -253,7 +253,7 @@ new #[Layout('layouts.app')] #[Title('Settings · TaskFlow')] class extends Comp
                     <button
                         type="button"
                         wire:click="setTheme('system')"
-                        x-on:click="window.TaskFlow.applyTheme('system')"
+                        x-on:click="window.Orbitask.applyTheme('system')"
                         aria-pressed="{{ $theme === 'system' ? 'true' : 'false' }}"
                         @class([
                             'rounded-xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900',

@@ -18,7 +18,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Team · TaskFlow')] class extends Component
+new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Component
 {
     #[Locked]
     public int $teamId;
@@ -516,7 +516,7 @@ new #[Layout('layouts.app')] #[Title('Team · TaskFlow')] class extends Componen
 
                 <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <h2 class="text-base font-semibold text-slate-900 dark:text-white">Add an existing member</h2>
-                    <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">They need a TaskFlow account. They’ll see all projects assigned to this team.</p>
+                    <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">They need a Orbitask account. They’ll see all projects assigned to this team.</p>
                     <form wire:submit="addMember" class="mt-4 space-y-3">
                         <div><label for="member-email" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Account email</label><input id="member-email" type="email" wire:model="memberEmail" required placeholder="person@example.com" @error('memberEmail') aria-invalid="true" aria-describedby="member-email-error" @enderror class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">@error('memberEmail')<p id="member-email-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
                         <div><label for="member-role" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Role</label><select id="member-role" wire:model="memberRole" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"><option value="member">Member</option>@if (auth()->id() === $this->team->owner_id)<option value="admin">Admin</option>@endif</select>@error('memberRole')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>

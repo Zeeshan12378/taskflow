@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8fafc">
-    <title>@yield('title', 'TaskFlow · Plan, Organize, Get Things Done')</title>
-    <meta name="description" content="Plan projects, organize tasks, and move work forward with TaskFlow.">
+    <title>@yield('title', 'Orbitask · Plan, Organize, Get Things Done')</title>
+    <meta name="description" content="Plan projects, organize tasks, and move work forward with Orbitask.">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <script>
         (() => {
@@ -22,7 +22,7 @@
                 document.documentElement.dataset.theme = theme;
             };
 
-            window.TaskFlow = {
+            window.Orbitask = {
                 theme: initialTheme,
                 applyTheme(theme) {
                     if (!['light', 'dark', 'system'].includes(theme)) return;
@@ -40,7 +40,7 @@
 
             apply(initialTheme);
             media.addEventListener('change', () => {
-                if (window.TaskFlow.theme === 'system') apply('system');
+                if (window.Orbitask.theme === 'system') apply('system');
             });
         })();
     </script>
@@ -51,7 +51,7 @@
     <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90">
         <nav x-data="{ open: false }" class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8 lg:px-10" aria-label="Main navigation">
             <div class="flex items-center gap-2 sm:gap-3">
-                <a href="{{ route('home') }}" class="inline-flex rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label="TaskFlow home">
+                <a href="{{ route('home') }}" class="inline-flex rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label="Orbitask home">
                     <x-brand-logo variant="full" class="h-auto w-36 sm:w-40" />
                 </a>
             </div>
@@ -78,16 +78,16 @@
                 <svg x-cloak x-show="open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18" /></svg>
                 </button>
                 @guest
-                    <div x-data="{ themeOpen: false, theme: window.TaskFlow.theme }" x-on:click.outside="themeOpen = false" class="relative">
+                    <div x-data="{ themeOpen: false, theme: window.Orbitask.theme }" x-on:click.outside="themeOpen = false" class="relative">
                         <button type="button" x-on:click="themeOpen = !themeOpen" x-bind:aria-expanded="themeOpen.toString()" aria-haspopup="true" aria-label="Choose appearance" title="Choose appearance" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
                             <svg x-cloak x-show="theme === 'light'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
                             <svg x-cloak x-show="theme === 'dark'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.5 8.5 0 1 0 12 12Z"/></svg>
                             <svg x-cloak x-show="theme === 'system'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9 3-3 2 2 3-4"/></svg>
                         </button>
                         <div x-cloak x-show="themeOpen" x-transition role="group" aria-label="Appearance preference" class="absolute right-0 top-full z-50 mt-2 w-40 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900">
-                            <button type="button" x-on:click="theme = 'light'; window.TaskFlow.applyTheme('light'); themeOpen = false" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>Light</button>
-                            <button type="button" x-on:click="theme = 'dark'; window.TaskFlow.applyTheme('dark'); themeOpen = false" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.5 8.5 0 1 0 12 12Z"/></svg>Dark</button>
-                            <button type="button" x-on:click="theme = 'system'; window.TaskFlow.applyTheme('system'); themeOpen = false" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>System</button>
+                            <button type="button" x-on:click="theme = 'light'; window.Orbitask.applyTheme('light'); themeOpen = false" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>Light</button>
+                            <button type="button" x-on:click="theme = 'dark'; window.Orbitask.applyTheme('dark'); themeOpen = false" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.5 8.5 0 1 0 12 12Z"/></svg>Dark</button>
+                            <button type="button" x-on:click="theme = 'system'; window.Orbitask.applyTheme('system'); themeOpen = false" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>System</button>
                         </div>
                     </div>
                 @endguest
@@ -119,7 +119,7 @@
         <div class="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
             <div class="flex items-center gap-3">
                 <x-brand-logo variant="icon" class="h-8 w-8" />
-                <span class="text-sm text-slate-500 dark:text-slate-400">Plan clearly. Make progress. © {{ date('Y') }} TaskFlow.</span>
+                <span class="text-sm text-slate-500 dark:text-slate-400">Plan clearly. Make progress. © {{ date('Y') }} Orbitask.</span>
             </div>
             <div class="flex gap-5 text-sm text-slate-500 dark:text-slate-400">
                 <a href="{{ route('features') }}" class="hover:text-indigo-600 dark:hover:text-indigo-300">Features</a>

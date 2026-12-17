@@ -1,8 +1,8 @@
-# TaskFlow --- Project Plan and Product Specification
+# Orbitask --- Project Plan and Product Specification
 
 ## 1. Project overview
 
-**TaskFlow** is a practice project for learning full-stack Laravel
+**Orbitask** is a practice project for learning full-stack Laravel
 development by building a polished project and task management
 application.
 
@@ -296,7 +296,7 @@ consistent, and prevent deleting a status while tasks still reference it.
 
 ### Phase 4.2 --- Public marketing pages
 
--   Replace the Laravel starter homepage with a responsive TaskFlow
+-   Replace the Laravel starter homepage with a responsive Orbitask
     product landing page.
 -   Add public Features and About pages with working navigation and
     clear paths to registration and login.
@@ -335,7 +335,7 @@ consistent, and prevent deleting a status while tasks still reference it.
 
 ### Phase 7.1 --- Teams and project collaboration
 
--   Create teams with an owner, admins, and members; add existing TaskFlow
+-   Create teams with an owner, admins, and members; add existing Orbitask
     accounts and manage their membership.
 -   Team members inherit access to projects assigned to their team.
     Projects may also grant direct access to people outside the team.
@@ -346,7 +346,7 @@ consistent, and prevent deleting a status while tasks still reference it.
     "Assign to me" choices.
 -   Preserve existing personal projects and restrict every project, task,
     team, and assignment query by effective membership.
--   Only registered TaskFlow accounts can be added; email invitations are
+-   Only registered Orbitask accounts can be added; email invitations are
     a later enhancement.
 -   Design references: [Trello board members and card members](https://support.atlassian.com/trello/docs/adding-people-to-a-board/),
     [Jira project roles](https://support.atlassian.com/jira/kb/grant-access-to-single-jira-project-that-uses-a-shared-permission-scheme/),
