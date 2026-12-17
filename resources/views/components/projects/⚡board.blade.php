@@ -80,7 +80,10 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
     #[Computed]
     public function tasksByStatus()
     {
-        $query = $this->project->tasks()->with([
+        $query = $this->project->tasks()->withCount([
+            'subtasks',
+            'subtasks as completed_subtasks_count' => fn (Builder $query) => $query->whereHas('status', fn (Builder $status) => $status->where('is_complete', true)),
+        ])->with([
             'status',
             'assignee:id,name',
             'reviewer:id,name',
@@ -93,6 +96,11 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
                 }
             }),
         ]);
+
+        // Subtasks live inside their parent's card, except when searching for them.
+        if (trim($this->search) === '') {
+            $query->whereNull('parent_id');
+        }
 
         if (trim($this->search) !== '') {
             $term = '%'.trim($this->search).'%';
@@ -462,10 +470,14 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
         $this->taskModalOpen = true;
     }
 
+    /**
+     * Viewers may open tasks too: the form shows them read-only.
+     */
+    #[On('task-modal-open')]
     public function openTask(int $taskId): void
     {
         $task = $this->ownedProject()->tasks()->findOrFail($taskId);
-        $this->authorize('update', $task);
+        $this->authorize('view', $task);
         $this->modalTaskId = $task->id;
         $this->taskModalOpen = true;
     }
@@ -507,6 +519,7 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
     {
         return $project->tasks()
             ->where('project_status_id', $statusId)
+            ->whereNull('parent_id')
             ->orderBy('board_position')
             ->orderByRaw('due_date is null')
             ->orderBy('due_date')
@@ -659,6 +672,7 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
                                 ])>{{ $task->priority }}</span>
                             </div>
                             <span class="mt-2 mr-1 inline-flex font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400">{{ $task->issueKey($this->project) }}</span><span class="mt-2 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">{{ $task->type }}</span>
+                            @if ($task->subtasks_count > 0)<span title="Subtasks done" class="ml-1 mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"><svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 4a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm4 6a1 1 0 0 1 1-1h8a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1Zm0 6a1 1 0 0 1 1-1h8a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1Z" clip-rule="evenodd" /></svg>{{ $task->completed_subtasks_count }}/{{ $task->subtasks_count }}<span class="sr-only"> subtasks done</span></span>@endif
                             @if ($task->story_points)<span class="ml-1 mt-2 inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">{{ $task->story_points }} pts</span>@endif
                             @if ($task->labels->isNotEmpty())
                                 <div class="mt-2 flex flex-wrap gap-1">

@@ -242,6 +242,22 @@ new #[Layout('layouts.app')] #[Title('Tasks · Orbitask')] class extends Compone
         $this->taskModalOpen = true;
     }
 
+    /**
+     * Opens a parent or subtask picked inside the task modal, even when it is not assigned to me.
+     */
+    #[On('task-modal-open')]
+    public function openRelatedTask(int $taskId): void
+    {
+        $task = Task::query()
+            ->whereHas('project', fn (Builder $query) => $query->accessibleTo(auth()->user()))
+            ->findOrFail($taskId);
+        $this->authorize('view', $task);
+
+        $this->modalProjectId = $task->project_id;
+        $this->modalTaskId = $task->id;
+        $this->taskModalOpen = true;
+    }
+
     public function openCreateTask(): void
     {
         $project = $this->projects->firstWhere('id', ctype_digit($this->projectFilter) ? (int) $this->projectFilter : null)
