@@ -3,12 +3,24 @@
 namespace App\Models;
 
 use Carbon\CarbonInterface;
+use Database\Factories\CycleFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon $start_date
+ * @property Carbon $end_date
+ * @property Carbon|null $started_at
+ * @property Carbon|null $completed_at
+ */
 class Cycle extends Model
 {
+    /** @use HasFactory<CycleFactory> */
+    use HasFactory;
+
     protected $fillable = ['team_id', 'project_id', 'name', 'goal', 'start_date', 'end_date', 'status', 'started_at', 'completed_at'];
 
     protected function casts(): array
@@ -21,21 +33,25 @@ class Cycle extends Model
         ];
     }
 
+    /** @return BelongsTo<Team, $this> */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /** @return BelongsTo<Project, $this> */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /** @return HasMany<Task, $this> */
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
     }
 
+    /** @return HasMany<CycleSnapshot, $this> */
     public function snapshots(): HasMany
     {
         return $this->hasMany(CycleSnapshot::class)->orderBy('snapshot_date');
@@ -49,6 +65,7 @@ class Cycle extends Model
             ->selectRaw('SUM(CASE WHEN project_statuses.is_complete = ? THEN 1 ELSE 0 END) AS completed_tasks', [true])
             ->selectRaw('COALESCE(SUM(tasks.story_points), 0) AS total_story_points')
             ->selectRaw('COALESCE(SUM(CASE WHEN project_statuses.is_complete = ? THEN tasks.story_points ELSE 0 END), 0) AS completed_story_points', [true])
+            ->toBase()
             ->first();
 
         CycleSnapshot::query()->insertOrIgnore([[

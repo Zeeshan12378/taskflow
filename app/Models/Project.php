@@ -30,46 +30,55 @@ class Project extends Model
         'team_id',
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<ProjectStatus, $this> */
     public function statuses(): HasMany
     {
         return $this->hasMany(ProjectStatus::class)->orderBy('position');
     }
 
+    /** @return HasMany<Task, $this> */
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
     }
 
+    /** @return HasMany<Cycle, $this> */
     public function cycles(): HasMany
     {
         return $this->hasMany(Cycle::class)->orderByDesc('start_date');
     }
 
+    /** @return HasMany<TaskTemplate, $this> */
     public function taskTemplates(): HasMany
     {
         return $this->hasMany(TaskTemplate::class)->orderBy('name');
     }
 
+    /** @return HasMany<ProjectLabel, $this> */
     public function labels(): HasMany
     {
         return $this->hasMany(ProjectLabel::class)->orderBy('name');
     }
 
+    /** @return HasMany<RecurringTaskSchedule, $this> */
     public function recurringTaskSchedules(): HasMany
     {
         return $this->hasMany(RecurringTaskSchedule::class)->orderBy('next_run_on');
     }
 
+    /** @return BelongsTo<Team, $this> */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'project_members')

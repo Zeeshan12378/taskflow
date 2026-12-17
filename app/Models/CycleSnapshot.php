@@ -33,6 +33,7 @@ class CycleSnapshot extends Model
         ];
     }
 
+    /** @return BelongsTo<Cycle, $this> */
     public function cycle(): BelongsTo
     {
         return $this->belongsTo(Cycle::class);
