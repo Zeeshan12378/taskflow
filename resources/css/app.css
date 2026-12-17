@@ -1,7 +1,10 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource/instrument-serif/400-italic.css';
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Orbitasks is light-only. Leftover dark: utilities never match and are removed screen by screen. */
+@custom-variant dark (&:where(.orbitasks-dark-retired, .orbitasks-dark-retired *));
 
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
@@ -11,6 +14,255 @@
 @theme {
     --font-sans: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Bricolage Grotesque Variable', 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+    /* Sunbaked palette. The default Tailwind scales are remapped so every existing
+       utility picks up the warm theme: neutrals become warm paper and ink, the
+       primary (indigo) becomes persimmon, and no blue or purple remains. */
+    --color-slate-50: #FBF6EE;
+    --color-slate-100: #F4EBDD;
+    --color-slate-200: #E6D9C6;
+    --color-slate-300: #D8C7AF;
+    --color-slate-400: #A39282;
+    --color-slate-500: #7A6A5E;
+    --color-slate-600: #5E5148;
+    --color-slate-700: #4A3F37;
+    --color-slate-800: #382F29;
+    --color-slate-900: #2A211B;
+    --color-slate-950: #1C1612;
+    --color-gray-50: #FBF6EE;
+    --color-gray-100: #F4EBDD;
+    --color-gray-200: #E6D9C6;
+    --color-gray-300: #D8C7AF;
+    --color-gray-400: #A39282;
+    --color-gray-500: #7A6A5E;
+    --color-gray-600: #5E5148;
+    --color-gray-700: #4A3F37;
+    --color-gray-800: #382F29;
+    --color-gray-900: #2A211B;
+    --color-gray-950: #1C1612;
+    --color-zinc-50: #FBF6EE;
+    --color-zinc-100: #F4EBDD;
+    --color-zinc-200: #E6D9C6;
+    --color-zinc-300: #D8C7AF;
+    --color-zinc-400: #A39282;
+    --color-zinc-500: #7A6A5E;
+    --color-zinc-600: #5E5148;
+    --color-zinc-700: #4A3F37;
+    --color-zinc-800: #382F29;
+    --color-zinc-900: #2A211B;
+    --color-zinc-950: #1C1612;
+    --color-neutral-50: #FBF6EE;
+    --color-neutral-100: #F4EBDD;
+    --color-neutral-200: #E6D9C6;
+    --color-neutral-300: #D8C7AF;
+    --color-neutral-400: #A39282;
+    --color-neutral-500: #7A6A5E;
+    --color-neutral-600: #5E5148;
+    --color-neutral-700: #4A3F37;
+    --color-neutral-800: #382F29;
+    --color-neutral-900: #2A211B;
+    --color-neutral-950: #1C1612;
+    --color-stone-50: #FBF6EE;
+    --color-stone-100: #F4EBDD;
+    --color-stone-200: #E6D9C6;
+    --color-stone-300: #D8C7AF;
+    --color-stone-400: #A39282;
+    --color-stone-500: #7A6A5E;
+    --color-stone-600: #5E5148;
+    --color-stone-700: #4A3F37;
+    --color-stone-800: #382F29;
+    --color-stone-900: #2A211B;
+    --color-stone-950: #1C1612;
+    --color-indigo-50: #FEF3EE;
+    --color-indigo-100: #FCE4D8;
+    --color-indigo-200: #F8C7B0;
+    --color-indigo-300: #F2A283;
+    --color-indigo-400: #EB7A55;
+    --color-indigo-500: #E4572E;
+    --color-indigo-600: #C2401B;
+    --color-indigo-700: #A2341A;
+    --color-indigo-800: #832C1A;
+    --color-indigo-900: #6B2618;
+    --color-indigo-950: #3A110A;
+    --color-orange-50: #FEF3EE;
+    --color-orange-100: #FCE4D8;
+    --color-orange-200: #F8C7B0;
+    --color-orange-300: #F2A283;
+    --color-orange-400: #EB7A55;
+    --color-orange-500: #E4572E;
+    --color-orange-600: #C2401B;
+    --color-orange-700: #A2341A;
+    --color-orange-800: #832C1A;
+    --color-orange-900: #6B2618;
+    --color-orange-950: #3A110A;
+    --color-emerald-50: #F1F6F1;
+    --color-emerald-100: #DFEBDF;
+    --color-emerald-200: #C2D9C5;
+    --color-emerald-300: #97BD9E;
+    --color-emerald-400: #6A9C76;
+    --color-emerald-500: #4C8059;
+    --color-emerald-600: #3F6B4E;
+    --color-emerald-700: #345A41;
+    --color-emerald-800: #2B4935;
+    --color-emerald-900: #233C2C;
+    --color-emerald-950: #12211A;
+    --color-green-50: #F1F6F1;
+    --color-green-100: #DFEBDF;
+    --color-green-200: #C2D9C5;
+    --color-green-300: #97BD9E;
+    --color-green-400: #6A9C76;
+    --color-green-500: #4C8059;
+    --color-green-600: #3F6B4E;
+    --color-green-700: #345A41;
+    --color-green-800: #2B4935;
+    --color-green-900: #233C2C;
+    --color-green-950: #12211A;
+    --color-teal-50: #F1F6F1;
+    --color-teal-100: #DFEBDF;
+    --color-teal-200: #C2D9C5;
+    --color-teal-300: #97BD9E;
+    --color-teal-400: #6A9C76;
+    --color-teal-500: #4C8059;
+    --color-teal-600: #3F6B4E;
+    --color-teal-700: #345A41;
+    --color-teal-800: #2B4935;
+    --color-teal-900: #233C2C;
+    --color-teal-950: #12211A;
+    --color-amber-50: #FEF9EC;
+    --color-amber-100: #FCEFCF;
+    --color-amber-200: #F9DE9C;
+    --color-amber-300: #F6CB69;
+    --color-amber-400: #F2B33D;
+    --color-amber-500: #E09A1F;
+    --color-amber-600: #B97A12;
+    --color-amber-700: #94600F;
+    --color-amber-800: #7A4F12;
+    --color-amber-900: #654213;
+    --color-amber-950: #3A2406;
+    --color-yellow-50: #FEF9EC;
+    --color-yellow-100: #FCEFCF;
+    --color-yellow-200: #F9DE9C;
+    --color-yellow-300: #F6CB69;
+    --color-yellow-400: #F2B33D;
+    --color-yellow-500: #E09A1F;
+    --color-yellow-600: #B97A12;
+    --color-yellow-700: #94600F;
+    --color-yellow-800: #7A4F12;
+    --color-yellow-900: #654213;
+    --color-yellow-950: #3A2406;
+    --color-red-50: #FCF1EF;
+    --color-red-100: #F8DCD7;
+    --color-red-200: #F1BAB1;
+    --color-red-300: #E78F82;
+    --color-red-400: #D6604F;
+    --color-red-500: #C4463A;
+    --color-red-600: #B3362B;
+    --color-red-700: #952C23;
+    --color-red-800: #7B2620;
+    --color-red-900: #66231E;
+    --color-red-950: #370F0C;
+    --color-rose-50: #FCF1EF;
+    --color-rose-100: #F8DCD7;
+    --color-rose-200: #F1BAB1;
+    --color-rose-300: #E78F82;
+    --color-rose-400: #D6604F;
+    --color-rose-500: #C4463A;
+    --color-rose-600: #B3362B;
+    --color-rose-700: #952C23;
+    --color-rose-800: #7B2620;
+    --color-rose-900: #66231E;
+    --color-rose-950: #370F0C;
+    --color-blue-50: #FBF3EE;
+    --color-blue-100: #F5E1D3;
+    --color-blue-200: #EBC6AE;
+    --color-blue-300: #DDA27F;
+    --color-blue-400: #CB8058;
+    --color-blue-500: #B5653F;
+    --color-blue-600: #9A5233;
+    --color-blue-700: #7D432C;
+    --color-blue-800: #663828;
+    --color-blue-900: #543024;
+    --color-blue-950: #2E1811;
+    --color-sky-50: #FBF3EE;
+    --color-sky-100: #F5E1D3;
+    --color-sky-200: #EBC6AE;
+    --color-sky-300: #DDA27F;
+    --color-sky-400: #CB8058;
+    --color-sky-500: #B5653F;
+    --color-sky-600: #9A5233;
+    --color-sky-700: #7D432C;
+    --color-sky-800: #663828;
+    --color-sky-900: #543024;
+    --color-sky-950: #2E1811;
+    --color-cyan-50: #FBF3EE;
+    --color-cyan-100: #F5E1D3;
+    --color-cyan-200: #EBC6AE;
+    --color-cyan-300: #DDA27F;
+    --color-cyan-400: #CB8058;
+    --color-cyan-500: #B5653F;
+    --color-cyan-600: #9A5233;
+    --color-cyan-700: #7D432C;
+    --color-cyan-800: #663828;
+    --color-cyan-900: #543024;
+    --color-cyan-950: #2E1811;
+    --color-violet-50: #FBF3EE;
+    --color-violet-100: #F5E1D3;
+    --color-violet-200: #EBC6AE;
+    --color-violet-300: #DDA27F;
+    --color-violet-400: #CB8058;
+    --color-violet-500: #B5653F;
+    --color-violet-600: #9A5233;
+    --color-violet-700: #7D432C;
+    --color-violet-800: #663828;
+    --color-violet-900: #543024;
+    --color-violet-950: #2E1811;
+    --color-purple-50: #FBF3EE;
+    --color-purple-100: #F5E1D3;
+    --color-purple-200: #EBC6AE;
+    --color-purple-300: #DDA27F;
+    --color-purple-400: #CB8058;
+    --color-purple-500: #B5653F;
+    --color-purple-600: #9A5233;
+    --color-purple-700: #7D432C;
+    --color-purple-800: #663828;
+    --color-purple-900: #543024;
+    --color-purple-950: #2E1811;
+    --color-fuchsia-50: #FBF3EE;
+    --color-fuchsia-100: #F5E1D3;
+    --color-fuchsia-200: #EBC6AE;
+    --color-fuchsia-300: #DDA27F;
+    --color-fuchsia-400: #CB8058;
+    --color-fuchsia-500: #B5653F;
+    --color-fuchsia-600: #9A5233;
+    --color-fuchsia-700: #7D432C;
+    --color-fuchsia-800: #663828;
+    --color-fuchsia-900: #543024;
+    --color-fuchsia-950: #2E1811;
+    --color-pink-50: #FBF3EE;
+    --color-pink-100: #F5E1D3;
+    --color-pink-200: #EBC6AE;
+    --color-pink-300: #DDA27F;
+    --color-pink-400: #CB8058;
+    --color-pink-500: #B5653F;
+    --color-pink-600: #9A5233;
+    --color-pink-700: #7D432C;
+    --color-pink-800: #663828;
+    --color-pink-900: #543024;
+    --color-pink-950: #2E1811;
+
+    --color-paper: #FBF6EE;
+    --color-ink: #2A211B;
+    --color-persimmon: #E4572E;
+    --color-moss: #3F6B4E;
+    --color-saffron: #F2B33D;
+    --color-clay: #B5653F;
+    --color-brick: #B3362B;
+
+    --shadow-soft: 0 1px 2px rgb(92 56 31 / 0.06), 0 8px 24px -6px rgb(92 56 31 / 0.12);
+    --shadow-lift: 0 2px 4px rgb(92 56 31 / 0.08), 0 24px 48px -12px rgb(92 56 31 / 0.2);
+    --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
@@ -18,8 +270,22 @@
         color-scheme: light;
     }
 
-    html.dark {
-        color-scheme: dark;
+    h1,
+    h2 {
+        font-family: var(--font-display);
+        letter-spacing: -0.02em;
+    }
+
+    ::selection {
+        background: var(--color-indigo-100);
+        color: var(--color-slate-900);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        a,
+        button {
+            transition-timing-function: var(--ease-spring);
+        }
     }
 
     [x-cloak] {
@@ -28,14 +294,11 @@
 }
 
 .rich-text-content:empty::before {
-    color: #94a3b8;
+    color: var(--color-slate-400);
     content: attr(data-placeholder);
     pointer-events: none;
 }
 
-.dark .rich-text-content:empty::before {
-    color: #64748b;
-}
 
 .rich-text-content p,
 .rich-text-content div,
@@ -60,14 +323,14 @@
 
 .rich-text-content blockquote,
 .rich-text-output blockquote {
-    border-left: 3px solid #cbd5e1;
+    border-left: 3px solid var(--color-slate-300);
     margin-block: 0.5rem;
     padding-left: 0.75rem;
 }
 
 .rich-text-content a,
 .rich-text-output a {
-    color: #4f46e5;
+    color: var(--color-indigo-600);
     text-decoration: underline;
 }
 
@@ -88,7 +351,7 @@
 .rich-text-content td,
 .rich-text-output th,
 .rich-text-output td {
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--color-slate-300);
     min-width: 4rem;
     padding: 0.4rem 0.55rem;
     text-align: left;
@@ -96,7 +359,7 @@
 
 .rich-text-content th,
 .rich-text-output th {
-    background: #f1f5f9;
+    background: var(--color-slate-100);
     font-weight: 600;
 }
 
@@ -110,7 +373,7 @@
 .rich-text-output pre {
     overflow-x: auto;
     border-radius: 0.5rem;
-    background: #f1f5f9;
+    background: var(--color-slate-100);
     padding: 0.75rem;
     white-space: pre-wrap;
 }
@@ -118,16 +381,8 @@
 .rich-text-content code,
 .rich-text-output code {
     border-radius: 0.25rem;
-    background: #f1f5f9;
+    background: var(--color-slate-100);
     font-family: ui-monospace, monospace;
     padding: 0.1rem 0.25rem;
 }
 
-.dark .rich-text-content th,
-.dark .rich-text-output th,
-.dark .rich-text-content pre,
-.dark .rich-text-output pre,
-.dark .rich-text-content code,
-.dark .rich-text-output code {
-    background: #1e293b;
-}

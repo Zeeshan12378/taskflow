@@ -29,24 +29,10 @@ class SettingsTest extends TestCase
             ->get(route('settings'))
             ->assertOk()
             ->assertSee('Settings')
-            ->assertSee('General')
             ->assertSee('Profile')
             ->assertSee('Password')
-            ->assertSee('Appearance')
-            ->assertSee('Light')
-            ->assertSee('Dark')
-            ->assertSee('System')
+            ->assertDontSee('Appearance')
             ->assertSee('All rights reserved');
-    }
-
-    public function test_settings_uses_the_stored_theme_on_initial_page_load(): void
-    {
-        $user = User::factory()->create(['theme' => 'dark']);
-
-        $this->actingAs($user)
-            ->get(route('settings'))
-            ->assertOk()
-            ->assertSee('data-theme="dark"', false);
     }
 
     public function test_user_can_switch_tabs(): void
@@ -56,8 +42,6 @@ class SettingsTest extends TestCase
         $this->actingAs($user);
 
         Livewire::test('settings.index')
-            ->assertSet('activeTab', 'general')
-            ->call('setTab', 'profile')
             ->assertSet('activeTab', 'profile')
             ->assertSee('Profile information')
             ->call('setTab', 'password')
@@ -65,40 +49,6 @@ class SettingsTest extends TestCase
             ->assertSee('Change password')
             ->call('setTab', 'invalid')
             ->assertSet('activeTab', 'password');
-    }
-
-    public function test_user_can_update_their_theme(): void
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user);
-
-        Livewire::test('settings.index')
-            ->call('setTheme', 'dark')
-            ->assertSet('theme', 'dark')
-            ->assertSet('themeStatus', 'Theme preference saved.')
-            ->assertSee('Theme preference saved.');
-
-        $this->assertDatabaseHas('users', [
-            'id' => $user->id,
-            'theme' => 'dark',
-        ]);
-    }
-
-    public function test_invalid_theme_values_are_ignored(): void
-    {
-        $user = User::factory()->create(['theme' => 'system']);
-
-        $this->actingAs($user);
-
-        Livewire::test('settings.index')
-            ->call('setTheme', 'neon')
-            ->assertSet('theme', 'system');
-
-        $this->assertDatabaseHas('users', [
-            'id' => $user->id,
-            'theme' => 'system',
-        ]);
     }
 
     public function test_user_can_update_their_profile(): void

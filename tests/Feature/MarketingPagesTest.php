@@ -6,15 +6,13 @@ use Tests\TestCase;
 
 class MarketingPagesTest extends TestCase
 {
-    public function test_public_marketing_pages_render_navigation_and_guest_theme_control(): void
+    public function test_public_marketing_pages_render_navigation_without_a_dark_theme_control(): void
     {
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Organize your tasks.')
-            ->assertSee('Choose appearance')
-            ->assertSee('Light')
-            ->assertSee('Dark')
-            ->assertSee('System')
+            ->assertDontSee('Choose appearance')
+            ->assertSee('images/brand/orbitasks-full.svg', false)
             ->assertSee(route('features'))
             ->assertSee(route('about'));
 
