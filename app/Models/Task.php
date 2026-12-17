@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Events\TaskActivityRecorded;
 use App\Support\RichText;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -75,8 +76,14 @@ class Task extends Model
 
     public const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
 
+    /**
+     * How many levels a task tree may have: task, subtask and sub-subtask.
+     */
+    public const MAX_DEPTH = 3;
+
     protected $fillable = [
         'project_id',
+        'parent_id',
         'user_id',
         'assignee_id',
         'reviewer_id',
@@ -116,6 +123,49 @@ class Task extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    /** @return BelongsTo<Task, $this> */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Task::class, 'parent_id');
+    }
+
+    /** @return HasMany<Task, $this> */
+    public function subtasks(): HasMany
+    {
+        return $this->hasMany(Task::class, 'parent_id')->orderBy('board_position')->orderBy('id');
+    }
+
+    /**
+     * The tasks above this one, from the top-level task down to the direct parent.
+     *
+     * @return Collection<int, Task>
+     */
+    public function ancestors(): Collection
+    {
+        $ancestors = new Collection;
+        $parent = $this->parent;
+
+        while ($parent !== null && $ancestors->count() < self::MAX_DEPTH) {
+            $ancestors->prepend($parent);
+            $parent = $parent->parent;
+        }
+
+        return $ancestors;
+    }
+
+    /**
+     * 1 for a top-level task, 2 for a subtask, 3 for a sub-subtask.
+     */
+    public function depth(): int
+    {
+        return $this->ancestors()->count() + 1;
+    }
+
+    public function canHaveSubtasks(): bool
+    {
+        return $this->depth() < self::MAX_DEPTH;
     }
 
     /** @return BelongsTo<ProjectStatus, $this> */
