@@ -10,7 +10,7 @@ class MarketingPagesTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('Organize your tasks.')
+            ->assertSee('Every task,')
             ->assertDontSee('Choose appearance')
             ->assertSee('images/brand/orbitasks-full.svg', false)
             ->assertSee(route('features'))
