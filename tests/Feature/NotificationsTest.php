@@ -2,11 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Listeners\SendTaskActivityNotifications;
 use App\Models\Project;
 use App\Models\User;
 use App\Notifications\TaskNotification;
+use Illuminate\Events\CallQueuedListener;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
+use RuntimeException;
 use Tests\TestCase;
 
 class NotificationsTest extends TestCase
@@ -167,6 +172,75 @@ class NotificationsTest extends TestCase
             ->test('notifications.index')
             ->call('markAsRead', $notificationId)
             ->assertNotFound();
+    }
+
+    public function test_task_notifications_are_sent_from_the_queue(): void
+    {
+        Queue::fake();
+        $owner = User::factory()->create();
+        $assignee = User::factory()->create();
+        $project = $this->createProject($owner);
+        $this->actingAs($owner);
+
+        $project->tasks()->create([
+            'user_id' => $owner->id,
+            'assignee_id' => $assignee->id,
+            'project_status_id' => $project->statuses()->where('name', 'To Do')->value('id'),
+            'title' => 'Queue the inbox',
+            'priority' => 'medium',
+        ]);
+
+        Queue::assertPushed(CallQueuedListener::class, fn (CallQueuedListener $job): bool => $job->class === SendTaskActivityNotifications::class);
+        $this->assertCount(0, $assignee->notifications);
+    }
+
+    public function test_no_notification_is_sent_when_the_change_is_rolled_back(): void
+    {
+        $owner = User::factory()->create();
+        $assignee = User::factory()->create();
+        $project = $this->createProject($owner);
+        $this->actingAs($owner);
+
+        try {
+            DB::transaction(function () use ($project, $owner, $assignee): void {
+                $project->tasks()->create([
+                    'user_id' => $owner->id,
+                    'assignee_id' => $assignee->id,
+                    'project_status_id' => $project->statuses()->where('name', 'To Do')->value('id'),
+                    'title' => 'Never saved',
+                    'priority' => 'medium',
+                ]);
+
+                throw new RuntimeException('Save failed.');
+            });
+        } catch (RuntimeException) {
+            //
+        }
+
+        $this->assertCount(0, $assignee->notifications);
+    }
+
+    public function test_the_reviewer_hears_about_comments_too(): void
+    {
+        $owner = User::factory()->create();
+        $reviewer = User::factory()->create();
+        $project = $this->createProject($owner);
+        $project->members()->attach($reviewer->id, ['role' => 'member']);
+        $task = $project->tasks()->create([
+            'user_id' => $owner->id,
+            'reviewer_id' => $reviewer->id,
+            'project_status_id' => $project->statuses()->where('name', 'To Do')->value('id'),
+            'title' => 'Check the copy',
+            'priority' => 'medium',
+        ]);
+
+        Livewire::actingAs($owner)
+            ->test('tasks.form', ['project' => $project->id, 'task' => $task->id])
+            ->set('commentBody', 'Ready for a look.')
+            ->call('addComment')
+            ->assertHasNoErrors();
+
+        $this->assertSame('commented', $reviewer->notifications()->sole()->data['kind']);
     }
 
     private function createProject(User $owner): Project

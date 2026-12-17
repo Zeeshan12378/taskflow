@@ -2,9 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Tasks\NotifyTaskParticipants;
+use App\Events\TaskActivityRecorded;
 use App\Models\Cycle;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\TaskActivity;
 use App\Models\Team;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -13,6 +16,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 
 /**
@@ -134,10 +138,11 @@ class DemoSeeder extends Seeder
         $previousTestNow = Carbon::getTestNow();
 
         try {
-            DB::transaction(function (): void {
+            // Notifications are sent inline below, at each step's backdated time, instead of after commit.
+            Event::fakeFor(fn () => DB::transaction(function (): void {
                 $this->removeDemoData();
                 $this->createDemoData();
-            });
+            }), [TaskActivityRecorded::class]);
         } finally {
             Carbon::setTestNow($previousTestNow);
             Auth::forgetUser();
@@ -219,15 +224,22 @@ class DemoSeeder extends Seeder
                 $task = $tasks[$title];
                 $task->comments()->create(['user_id' => $people[$author]->id, 'body' => "<p>{$body}</p>"]);
                 $task->recordActivity('commented');
-                $task->notifyParticipants('commented', [$task->user_id, $task->assignee_id, $task->reviewer_id]);
             });
         }
 
         usort($this->events, fn (array $first, array $second): int => $first['at'] <=> $second['at']);
 
+        $notifyTaskParticipants = app(NotifyTaskParticipants::class);
+
         foreach ($this->events as $event) {
             Carbon::setTestNow($event['at']);
+            $lastActivityId = (int) TaskActivity::query()->max('id');
             $event['run']();
+
+            TaskActivity::query()
+                ->where('id', '>', $lastActivityId)
+                ->orderBy('id')
+                ->each(fn (TaskActivity $activity) => $notifyTaskParticipants->handle($activity));
         }
 
         DB::table('notifications')
