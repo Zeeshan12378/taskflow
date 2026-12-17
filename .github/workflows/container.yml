@@ -1,0 +1,79 @@
+name: Container
+
+# Builds the Vercel image and checks that it boots and serves pages, so a
+# broken Dockerfile.vercel is caught before Vercel tries to deploy it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'Dockerfile.vercel'
+      - 'docker/vercel/**'
+      - 'composer.lock'
+      - 'package-lock.json'
+      - '.github/workflows/container.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  vercel-image:
+    name: Vercel image builds and boots
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: taskflow
+          POSTGRES_USER: taskflow
+          POSTGRES_PASSWORD: taskflow
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U taskflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -f Dockerfile.vercel -t taskflow-vercel .
+
+      - name: Migrate a scratch database with the image
+        run: |
+          docker run --rm --network host \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            -e DATABASE_URL="postgresql://taskflow:taskflow@127.0.0.1:5432/taskflow" \
+            -e DB_URL="postgresql://taskflow:taskflow@127.0.0.1:5432/taskflow" \
+            -e DB_SSLMODE=disable \
+            taskflow-vercel php artisan migrate --force --no-interaction
+
+      - name: Start the container
+        run: |
+          docker run -d --name taskflow --network host \
+            -e PORT=8080 \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            -e DATABASE_URL="postgresql://taskflow:taskflow@127.0.0.1:5432/taskflow" \
+            -e DB_SSLMODE=disable \
+            -e SESSION_SECURE_COOKIE=false \
+            -e CRON_SECRET=ci-cron-secret-1234 \
+            taskflow-vercel
+
+      - name: Health check, landing page, login page and cron
+        run: |
+          for attempt in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/up > /dev/null && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8080/up > /dev/null
+          curl -fsS http://127.0.0.1:8080/ | grep -q TaskFlow
+          curl -fsS http://127.0.0.1:8080/login | grep -qi 'log in\|sign in'
+          curl -fsS -H 'Authorization: Bearer ci-cron-secret-1234' http://127.0.0.1:8080/cron/snapshot-cycles | grep -q '"exit_code":0'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/cron/snapshot-cycles)" = 401
+
+      - name: Container logs
+        if: always()
+        run: docker logs taskflow || true

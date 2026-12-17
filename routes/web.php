@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RunScheduledTask;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
 
@@ -109,3 +110,7 @@ Route::livewire('/profile', 'profile.index')
 Route::livewire('/settings', 'settings.index')
     ->middleware('auth')
     ->name('settings');
+
+Route::get('/cron/{task}', RunScheduledTask::class)
+    ->middleware('throttle:10,1')
+    ->name('cron.run');

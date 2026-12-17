@@ -1,0 +1,69 @@
+name: Migrate production database
+
+# Vercel starts many short-lived instances, so migrations cannot run at
+# start-up. They run here instead, once per push to main that changes them.
+# Needs the repository secret PRODUCTION_DATABASE_URL: Neon's direct
+# (unpooled) connection string, i.e. DATABASE_URL_UNPOOLED from Vercel.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'database/migrations/**'
+  workflow_dispatch:
+    inputs:
+      seed_demo:
+        description: 'Load the demo workspace after migrating'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Run migrations
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      APP_ENV: production
+      DB_CONNECTION: pgsql
+      DB_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+      DB_SSLMODE: require
+      CACHE_STORE: array
+
+    steps:
+      - name: Skip when the database secret is missing
+        id: guard
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "PRODUCTION_DATABASE_URL is not set; nothing to migrate." >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.guard.outputs.ready == 'true'
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, intl, gd, zip
+          coverage: none
+
+      - if: steps.guard.outputs.ready == 'true'
+        run: composer install --no-dev --no-interaction --no-progress
+
+      - name: Migrate
+        if: steps.guard.outputs.ready == 'true'
+        run: php artisan migrate --force --no-interaction
+
+      - name: Load demo workspace
+        if: steps.guard.outputs.ready == 'true' && inputs.seed_demo
+        run: php artisan db:seed --class=DemoSeeder --force --no-interaction
