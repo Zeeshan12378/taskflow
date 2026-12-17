@@ -60,7 +60,7 @@ class NotifyTaskParticipants
             return;
         }
 
-        if (! ($task->status?->is_complete ?? false)) {
+        if (! $task->status->is_complete) {
             return;
         }
 
