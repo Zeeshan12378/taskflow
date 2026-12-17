@@ -12,7 +12,12 @@ new #[Layout('layouts.app')] #[Title('Notifications · Orbitask')] class extends
     #[Computed]
     public function notifications()
     {
-        $notifications = auth()->user()->notifications()->latest()->limit(100)->get();
+        $user = auth()->user();
+        $notifications = $user->notifications()
+            ->when($user->isFocusing(), fn ($query) => $query->where('created_at', '<', $user->focus_started_at))
+            ->latest()
+            ->limit(100)
+            ->get();
         $taskIds = $notifications->pluck('data.task_id')->filter()->unique()->all();
 
         $accessibleTaskIds = Task::query()
@@ -27,6 +32,19 @@ new #[Layout('layouts.app')] #[Title('Notifications · Orbitask')] class extends
             $accessibleTaskIds,
             true,
         ))->values();
+    }
+
+    /**
+     * Notifications that arrived during focus mode and wait until it ends.
+     */
+    #[Computed]
+    public function heldCount(): int
+    {
+        $user = auth()->user();
+
+        return $user->isFocusing()
+            ? $user->notifications()->where('created_at', '>=', $user->focus_started_at)->count()
+            : 0;
     }
 
     #[Computed]
@@ -82,6 +100,9 @@ new #[Layout('layouts.app')] #[Title('Notifications · Orbitask')] class extends
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">Your workspace</p>
             <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-slate-900">Notifications</h1>
             <p class="mt-2 text-sm text-slate-500">{{ $this->unreadCount }} unread notifications</p>
+            @if ($this->heldCount > 0)
+                <p role="status" class="mt-2 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">{{ $this->heldCount }} more {{ \Illuminate\Support\Str::plural('notification', $this->heldCount) }} waiting until your focus ends at <time datetime="{{ auth()->user()->focus_until->toIso8601String() }}" x-data x-text="new Date($el.getAttribute('datetime')).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })">{{ auth()->user()->focus_until->format('g:i A') }}</time></p>
+            @endif
         </div>
         @if ($this->unreadCount > 0)
             <button type="button" wire:click="markAllAsRead" class="inline-flex min-h-10 items-center justify-center rounded-full border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">Mark all as read</button>
