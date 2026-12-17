@@ -108,17 +108,34 @@
                 href="{{ route('teams.index') }}"
                 wire:navigate
                 x-on:click="sidebarOpen = false"
-                @if (request()->routeIs('teams.*')) aria-current="page" @endif
+                @if ((request()->routeIs('teams.*') && ! request()->routeIs('teams.pulse'))) aria-current="page" @endif
                 @class([
                     'flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
-                    'bg-white font-semibold text-slate-900 shadow-soft [&>svg]:text-indigo-500' => request()->routeIs('teams.*'),
-                    'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900' => ! request()->routeIs('teams.*'),
+                    'bg-white font-semibold text-slate-900 shadow-soft [&>svg]:text-indigo-500' => (request()->routeIs('teams.*') && ! request()->routeIs('teams.pulse')),
+                    'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900' => ! (request()->routeIs('teams.*') && ! request()->routeIs('teams.pulse')),
                 ])
                 :class="sidebarCollapsed ? 'justify-center !px-0' : ''"
                 title="Teams"
             >
                 <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M14 3.13a4 4 0 0 1 0 7.75M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" /></svg>
                 <span x-show="! sidebarCollapsed" x-transition.opacity class="whitespace-nowrap">Teams</span>
+            </a>
+
+            <a
+                href="{{ route('pulse') }}"
+                wire:navigate
+                x-on:click="sidebarOpen = false"
+                @if (request()->routeIs('teams.pulse')) aria-current="page" @endif
+                @class([
+                    'flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
+                    'bg-white font-semibold text-slate-900 shadow-soft [&>svg]:text-indigo-500' => request()->routeIs('teams.pulse'),
+                    'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900' => ! request()->routeIs('teams.pulse'),
+                ])
+                :class="sidebarCollapsed ? 'justify-center !px-0' : ''"
+                title="Team pulse"
+            >
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 5 12 2.5-6h4" /></svg>
+                <span x-show="! sidebarCollapsed" x-transition.opacity class="whitespace-nowrap">Team pulse</span>
             </a>
 
             <a href="{{ route('tasks.mine') }}" wire:navigate x-on:click="sidebarOpen = false" @if (request()->routeIs('tasks.mine')) aria-current="page" @endif @class(['flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600', 'bg-white font-semibold text-slate-900 shadow-soft [&>svg]:text-indigo-500' => request()->routeIs('tasks.mine'), 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900' => ! request()->routeIs('tasks.mine')]) :class="sidebarCollapsed ? 'justify-center !px-0' : ''" title="My Tasks">

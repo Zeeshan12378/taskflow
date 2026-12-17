@@ -35,6 +35,18 @@ class Team extends Model
         return $this->hasMany(Project::class);
     }
 
+    /** @return HasMany<Kudo, $this> */
+    public function kudos(): HasMany
+    {
+        return $this->hasMany(Kudo::class);
+    }
+
+    /** @return HasMany<TeamCheckIn, $this> */
+    public function checkIns(): HasMany
+    {
+        return $this->hasMany(TeamCheckIn::class);
+    }
+
     /** @return HasMany<Cycle, $this> */
     public function cycles(): HasMany
     {

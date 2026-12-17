@@ -75,7 +75,7 @@ class TeamPulseTest extends TestCase
         $this->assertSame(1, $credit['unblocks']);
 
         Livewire::actingAs($owner)
-            ->test('teams.show', ['team' => $team->id])
+            ->test('teams.pulse', ['team' => $team->id])
             ->assertSee('Quiet credit')
             ->assertSee('1 review · 1 comment · 1 unblock');
     }

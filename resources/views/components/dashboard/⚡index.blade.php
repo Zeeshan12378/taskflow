@@ -204,7 +204,7 @@ new #[Layout('layouts.app')] #[Title('Dashboard · Orbitasks')] class extends Co
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 id="check-in-heading" class="font-display text-lg font-bold text-slate-900">Your check-in</h2>
-                    <p class="mt-1 text-sm text-slate-500">Written from your tasks, so you can skip the stand-up typing. Your team sees it on the team page.</p>
+                    <p class="mt-1 text-sm text-slate-500">Written from your tasks, so you can skip the stand-up typing. Post it to your team on Team pulse.</p>
                 </div>
                 <button type="button" x-on:click="navigator.clipboard.writeText($refs.checkInText.value).then(() => { copied = true; setTimeout(() => copied = false, 2000) })" class="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                     <span x-show="! copied">Copy as text</span>

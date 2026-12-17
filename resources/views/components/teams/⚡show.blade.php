@@ -4,7 +4,6 @@ use App\Actions\Cycles\CompleteCycle;
 use App\Actions\Cycles\PlanCycle;
 use App\Actions\Cycles\StartCycle;
 use App\Actions\Invitations\InvitePerson;
-use App\Actions\Teams\HandOffWork;
 use App\Enums\CycleStartResult;
 use App\Enums\Role;
 use App\Models\Invitation;
@@ -50,10 +49,6 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitasks')] class extends Compone
     public ?string $statusMessage = null;
 
     public string $statusType = 'success';
-
-    public string $awayUntil = '';
-
-    public string $awayBackupId = '';
 
     public function mount(int $team): void
     {
@@ -112,27 +107,6 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitasks')] class extends Compone
     public function memberCapacity(): array
     {
         return \App\Support\TeamPulse::workloadFor($this->team->members->pluck('id')->all());
-    }
-
-    /**
-     * Each member's check-in for this team's projects, written from their tasks.
-     *
-     * @return array<int, array{user: User, done: \Illuminate\Database\Eloquent\Collection<int, Task>, doing: \Illuminate\Database\Eloquent\Collection<int, Task>, blocked: \Illuminate\Database\Eloquent\Collection<int, Task>}>
-     */
-    #[Computed]
-    public function checkIns(): array
-    {
-        $projectIds = $this->team->projects()->pluck('id')->all();
-
-        return $this->team->members()->orderBy('name')->get()
-            ->map(fn (User $member): array => ['user' => $member, ...\App\Support\CheckIn::for($member, $projectIds)])
-            ->all();
-    }
-
-    #[Computed]
-    public function quietCredit()
-    {
-        return \App\Support\TeamPulse::quietCredit($this->team);
     }
 
     #[Computed]
@@ -408,40 +382,6 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitasks')] class extends Compone
         $this->redirectRoute('teams.index');
     }
 
-    /**
-     * Hands the signed-in member's open team tasks to a backup while they are away.
-     */
-    public function handOff(HandOffWork $handOffWork): void
-    {
-        $team = $this->team;
-        $memberIds = array_map('intval', $team->members()->pluck('users.id')->all());
-        abort_unless(in_array(auth()->id(), $memberIds, true), 403);
-
-        $validated = $this->validate([
-            'awayUntil' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:'.today()->addDays(90)->toDateString()],
-            'awayBackupId' => ['required', 'integer', Rule::in(array_values(array_diff($memberIds, [auth()->id()])))],
-        ], [
-            'awayUntil.before_or_equal' => 'Pick a return date within the next 90 days.',
-            'awayBackupId.in' => 'Pick a teammate on this team.',
-        ], ['awayUntil' => 'return date', 'awayBackupId' => 'backup']);
-
-        $backup = User::query()->findOrFail((int) $validated['awayBackupId']);
-        $handed = $handOffWork->handle($team, auth()->user(), $backup, \Carbon\CarbonImmutable::parse($validated['awayUntil']));
-
-        $this->reset('awayUntil', 'awayBackupId');
-        unset($this->membersWithWorkload, $this->memberCapacity, $this->checkIns);
-        $this->feedback($handed === 0
-            ? 'You are marked away. You had no open tasks here to hand over.'
-            : 'You are marked away. '.$handed.' open '.Str::plural('task', $handed).' moved to '.$backup->name.'.');
-    }
-
-    public function comeBack(HandOffWork $handOffWork): void
-    {
-        $handOffWork->endAway(auth()->user());
-        unset($this->membersWithWorkload);
-        $this->feedback('Welcome back. Tasks your backup picked up stay with them until you move them back.');
-    }
-
     private function feedback(string $message, string $type = 'success'): void
     {
         $this->statusMessage = $message;
@@ -602,37 +542,12 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitasks')] class extends Compone
                 @endif
             </section>
 
-            <section class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft" aria-labelledby="team-check-ins-heading">
-                <h2 id="team-check-ins-heading" class="text-lg font-semibold text-slate-900">Daily check-ins</h2>
-                <p class="mt-1 text-sm text-slate-500">Written from everyone's tasks since yesterday, so nobody has to type a stand-up.</p>
-                <ul class="mt-4 space-y-3">
-                    @foreach ($this->checkIns as $checkIn)
-                        <li wire:key="check-in-{{ $checkIn['user']->id }}" class="rounded-2xl bg-slate-50 px-4 py-3">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-sm font-semibold text-slate-900">{{ $checkIn['user']->name }}</span>
-                                @if ($checkIn['user']->isFocusing())
-                                    <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">Focusing · back in {{ (int) ceil(now()->diffInMinutes($checkIn['user']->focus_until)) }} min</span>
-                                @endif
-                            </div>
-                            @if ($checkIn['done']->isEmpty() && $checkIn['doing']->isEmpty() && $checkIn['blocked']->isEmpty())
-                                <p class="mt-1 text-sm text-slate-500">No task activity since yesterday.</p>
-                            @else
-                                <dl class="mt-2 grid gap-2 text-sm sm:grid-cols-3">
-                                    @foreach (['done' => 'Done', 'doing' => 'Working on', 'blocked' => 'Blocked'] as $key => $heading)
-                                        <div class="min-w-0">
-                                            <dt @class(['text-xs font-semibold', 'text-emerald-700' => $key === 'done', 'text-indigo-600' => $key === 'doing', 'text-red-600' => $key === 'blocked'])>{{ $heading }}</dt>
-                                            @forelse ($checkIn[$key] as $task)
-                                                <dd class="truncate text-slate-700"><a href="{{ route('projects.tasks.edit', ['project' => $task->project_id, 'task' => $task->id]) }}" wire:navigate class="hover:text-indigo-700 focus:outline-none focus-visible:underline"><span class="font-mono text-[11px] text-slate-500">{{ $task->issueKey($task->project) }}</span> {{ $task->title }}</a></dd>
-                                            @empty
-                                                <dd class="text-slate-400">Nothing</dd>
-                                            @endforelse
-                                        </div>
-                                    @endforeach
-                                </dl>
-                            @endif
-                        </li>
-                    @endforeach
-                </ul>
+            <section class="mt-6 flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft sm:flex-row sm:items-center sm:justify-between" aria-labelledby="team-pulse-link-heading">
+                <div>
+                    <h2 id="team-pulse-link-heading" class="text-lg font-semibold text-slate-900">Team pulse</h2>
+                    <p class="mt-1 text-sm text-slate-500">Capacity, focus, who is waiting on whom, daily check-ins, handoffs and quiet credit, on one page.</p>
+                </div>
+                <a href="{{ route('teams.pulse', $this->team) }}" wire:navigate class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-soft hover:bg-indigo-700">Open Team pulse</a>
             </section>
         </div>
 
@@ -657,52 +572,6 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitasks')] class extends Compone
                     </form>
                 </section>
             @endcan
-
-            @php($me = auth()->user())
-            <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-soft" aria-labelledby="handoff-heading">
-                <h2 id="handoff-heading" class="text-base font-semibold text-slate-900">Going away?</h2>
-                @if ($me->isAway())
-                    <p class="mt-1 text-sm text-slate-600">You're away until {{ $me->away_until->format('M j') }}{{ $me->awayBackup ? ', and '.$me->awayBackup->name.' is covering' : '' }}.</p>
-                    <button type="button" wire:click="comeBack" class="mt-3 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">I'm back</button>
-                @elseif ($this->team->members->count() > 1)
-                    <p class="mt-1 text-xs text-slate-500">Hand your open tasks here to a teammate, so nothing waits on you while you're out.</p>
-                    <form wire:submit="handOff" class="mt-3 space-y-2">
-                        <div>
-                            <label for="away-until" class="block text-xs font-medium text-slate-700">Back on</label>
-                            <input id="away-until" type="date" wire:model="awayUntil" min="{{ today()->toDateString() }}" class="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-soft outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10">
-                            @error('awayUntil') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="away-backup" class="block text-xs font-medium text-slate-700">Backup</label>
-                            <select id="away-backup" wire:model="awayBackupId" class="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-soft outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10">
-                                <option value="">Choose a teammate</option>
-                                @foreach ($this->team->members->where('id', '!=', $me->id)->sortBy('name') as $teammate)
-                                    <option value="{{ $teammate->id }}">{{ $teammate->name }}</option>
-                                @endforeach
-                            </select>
-                            @error('awayBackupId') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="handOff" class="w-full rounded-full bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">Hand off my work</button>
-                    </form>
-                @else
-                    <p class="mt-1 text-xs text-slate-500">Invite a teammate to hand your work to them while you're out.</p>
-                @endif
-            </section>
-
-            <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-soft" aria-labelledby="quiet-credit-heading">
-                <h2 id="quiet-credit-heading" class="text-base font-semibold text-slate-900">Quiet credit</h2>
-                <p class="mt-1 text-xs text-slate-500">Reviews, helpful comments and unblocked teammates in the last 7 days: the work boards don't show.</p>
-                <ul class="mt-3 space-y-2">
-                    @forelse ($this->quietCredit as $row)
-                        <li wire:key="quiet-credit-{{ $row['user']->id }}" class="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-3 py-2">
-                            <span class="min-w-0 truncate text-sm font-medium text-slate-900">{{ $row['user']->name }}</span>
-                            <span class="shrink-0 text-xs text-slate-600">{{ $row['reviews'] }} {{ \Illuminate\Support\Str::plural('review', $row['reviews']) }} · {{ $row['helpful_comments'] }} {{ \Illuminate\Support\Str::plural('comment', $row['helpful_comments']) }} · {{ $row['unblocks'] }} {{ \Illuminate\Support\Str::plural('unblock', $row['unblocks']) }}</span>
-                        </li>
-                    @empty
-                        <li class="text-sm text-slate-500">No reviews or help recorded this week yet.</li>
-                    @endforelse
-                </ul>
-            </section>
 
             <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-soft">
                 <h2 class="text-base font-semibold text-slate-900">Members</h2>

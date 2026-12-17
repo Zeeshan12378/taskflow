@@ -58,11 +58,21 @@ class CheckInTest extends TestCase
             ->assertSee('Write the pricing copy')
             ->assertSee('Copy as text');
 
+        Livewire::actingAs($sara)
+            ->test('teams.pulse', ['team' => $team->id])
+            ->assertSet('checkInBody', fn (string $body): bool => str_contains($body, 'Write the pricing copy'))
+            ->call('postCheckIn')
+            ->assertSee('Your update for today is posted.')
+            ->set('checkInBody', 'Pricing copy is nearly there.')
+            ->call('postCheckIn');
+
+        $this->assertSame(1, $team->checkIns()->count());
+
         Livewire::actingAs($owner)
-            ->test('teams.show', ['team' => $team->id])
-            ->assertSee('Daily check-ins')
-            ->assertSee('Write the pricing copy')
-            ->assertSee('No task activity since yesterday.')
+            ->test('teams.pulse', ['team' => $team->id])
+            ->assertSee('Auto check-in')
+            ->assertSee('Pricing copy is nearly there.')
+            ->assertSee('1 of 2 teammates posted today')
             ->assertSee('Focusing · back in');
     }
 
@@ -73,8 +83,8 @@ class CheckInTest extends TestCase
         $private->statuses()->createMany(Project::DEFAULT_WORKFLOW_STATUSES);
         $this->createTask($private, 'Secret side work', ['assignee_id' => $sara->id, 'project_status_id' => $this->statusNamed($private, 'In Progress')->id]);
 
-        Livewire::actingAs($owner)
-            ->test('teams.show', ['team' => $team->id])
+        Livewire::actingAs($sara)
+            ->test('teams.pulse', ['team' => $team->id])
             ->assertDontSee('Secret side work');
     }
 

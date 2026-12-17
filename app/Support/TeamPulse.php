@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Kudo;
+use App\Models\Project;
 use App\Models\Task;
 use App\Models\TaskActivity;
 use App\Models\Team;
@@ -135,5 +137,126 @@ class TeamPulse
             ->filter(fn (array $row): bool => $row['total'] > 0)
             ->sortByDesc('total')
             ->values();
+    }
+
+    /**
+     * Each member's load as a share of what counts as full, busiest first.
+     *
+     * @return Collection<int, array{user: User, open_tasks: int, week_points: int, busy: bool, percent: int, room: bool}>
+     */
+    public static function capacity(Team $team): Collection
+    {
+        $members = $team->members()->orderBy('name')->get();
+        $workload = self::workloadFor($members->pluck('id')->map(fn ($id): int => (int) $id)->all());
+        $rows = [];
+
+        foreach ($members as $member) {
+            $load = $workload[$member->id];
+            $share = max($load['week_points'] / self::WEEK_POINTS_LIMIT, $load['open_tasks'] / self::OPEN_TASK_LIMIT);
+            $percent = (int) min(100, round($share * 100));
+
+            $rows[] = [
+                'user' => $member,
+                ...$load,
+                'percent' => $percent,
+                'room' => ! $load['busy'] && $percent <= 60 && ! $member->isAway(),
+            ];
+        }
+
+        return collect($rows)->sortByDesc('percent')->values();
+    }
+
+    /**
+     * One open task to move from the busiest member to a teammate with room
+     * who can edit it, or null when nobody is over capacity.
+     *
+     * @return array{task: Task, from: User, to: User}|null
+     */
+    public static function moveSuggestion(Team $team): ?array
+    {
+        $rows = self::capacity($team);
+        $busiest = $rows->first(fn (array $row): bool => $row['busy']);
+
+        if ($busiest === null) {
+            return null;
+        }
+
+        $candidates = $rows
+            ->filter(fn (array $row): bool => $row['room'] && $row['user']->id !== $busiest['user']->id)
+            ->sortBy('percent')
+            ->pluck('user');
+
+        $tasks = Task::query()
+            ->with('project')
+            ->whereIn('project_id', $team->projects()->select('id'))
+            ->where('assignee_id', $busiest['user']->id)
+            ->whereHas('status', fn (Builder $status) => $status->where('is_complete', false))
+            ->orderByDesc('story_points')
+            ->orderBy('due_date')
+            ->limit(20)
+            ->get();
+
+        foreach ($tasks as $task) {
+            foreach ($candidates as $candidate) {
+                if ($task->project instanceof Project && $task->project->canEditTasks($candidate)) {
+                    return ['task' => $task, 'from' => $busiest['user'], 'to' => $candidate];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Open tasks in the team's projects that wait on another open task,
+     * longest wait first.
+     *
+     * @return Collection<int, array{dependency_id: int, waiting: Task, blocker: Task, since: Carbon, nudged_at: Carbon|null}>
+     */
+    public static function waitingOn(Team $team): Collection
+    {
+        $pairs = [];
+
+        $tasks = Task::query()
+            ->whereIn('project_id', $team->projects()->select('id'))
+            ->whereHas('status', fn (Builder $status) => $status->where('is_complete', false))
+            ->whereHas('blockedBy', fn (Builder $blocker) => $blocker->whereHas('status', fn (Builder $status) => $status->where('is_complete', false)))
+            ->with([
+                'assignee:id,name',
+                'project:id,key,name',
+                'blockedBy' => fn ($blocker) => $blocker->whereHas('status', fn (Builder $status) => $status->where('is_complete', false))->with(['assignee:id,name', 'project:id,key,name']),
+            ])
+            ->get();
+
+        foreach ($tasks as $waiting) {
+            foreach ($waiting->blockedBy as $blocker) {
+                $pivot = $blocker->getRelation('pivot');
+                $nudgedAt = $pivot->getAttribute('nudged_at');
+
+                $pairs[] = [
+                    'dependency_id' => (int) $pivot->getAttribute('id'),
+                    'waiting' => $waiting,
+                    'blocker' => $blocker,
+                    'since' => Carbon::parse($pivot->getAttribute('created_at')),
+                    'nudged_at' => $nudgedAt === null ? null : Carbon::parse($nudgedAt),
+                ];
+            }
+        }
+
+        return collect($pairs)->sortBy(fn (array $pair): int => $pair['since']->getTimestamp())->values();
+    }
+
+    /**
+     * Kudos given in the team over the last 7 days, newest first.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, Kudo>
+     */
+    public static function kudosThisWeek(Team $team): \Illuminate\Database\Eloquent\Collection
+    {
+        return $team->kudos()
+            ->with(['giver:id,name', 'receiver:id,name'])
+            ->where('created_at', '>=', now()->subDays(7))
+            ->latest()
+            ->get();
     }
 }

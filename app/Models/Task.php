@@ -180,7 +180,7 @@ class Task extends Model
      */
     public function blockedBy(): BelongsToMany
     {
-        return $this->belongsToMany(Task::class, 'task_dependencies', 'task_id', 'blocking_task_id')->withTimestamps();
+        return $this->belongsToMany(Task::class, 'task_dependencies', 'task_id', 'blocking_task_id')->withPivot('id', 'nudged_at')->withTimestamps();
     }
 
     /**
