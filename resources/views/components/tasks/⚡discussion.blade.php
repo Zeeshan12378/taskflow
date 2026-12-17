@@ -2,6 +2,9 @@
 
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
+use App\Notifications\TaskNotification;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Support\RichText;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -88,17 +91,75 @@ new class extends Component
             return;
         }
 
-        DB::transaction(function () use ($task, $validated): void {
+        $mentioned = $this->mentionedMembers($task, RichText::plainText($validated['commentBody']));
+
+        DB::transaction(function () use ($task, $validated, $mentioned): void {
             $comment = $task->comments()->create([
                 'user_id' => auth()->id(),
                 'body' => $validated['commentBody'],
             ]);
-            $task->recordActivity('commented', ['comment_id' => $comment->id]);
+            $task->recordActivity('commented', ['comment_id' => $comment->id, 'mentioned_ids' => $mentioned->modelKeys()]);
+            // Commenting on a task means you want to hear the replies.
+            $task->watchers()->syncWithoutDetaching([auth()->id()]);
         });
+
+        $projectName = $task->project()->value('name') ?? 'Project';
+
+        foreach ($mentioned as $member) {
+            $member->notify(new TaskNotification(
+                kind: 'mentioned',
+                taskId: $task->id,
+                projectId: $task->project_id,
+                taskTitle: $task->title,
+                projectName: $projectName,
+                actorId: (int) auth()->id(),
+                actorName: auth()->user()->name,
+            ));
+        }
 
         $this->reset('commentBody');
         $this->resetValidation('commentBody');
         unset($this->comments, $this->activities);
+        $this->dispatch('task-watchers-changed');
+    }
+
+    /**
+     * Members named as "@Full Name" (or "@FirstName" when only one member has it) in a comment, except the author.
+     *
+     * @return EloquentCollection<int, User>
+     */
+    private function mentionedMembers(Task $task, string $text): EloquentCollection
+    {
+        if (! str_contains($text, '@')) {
+            return new EloquentCollection;
+        }
+
+        $members = $task->project->accessibleMembers()->reject(fn (User $member): bool => $member->id === auth()->id());
+        $haystack = mb_strtolower($text);
+        $firstNameCounts = $members->countBy(fn (User $member): string => mb_strtolower(strtok($member->name, ' ') ?: $member->name));
+
+        return new EloquentCollection($members->filter(function (User $member) use ($haystack, $firstNameCounts): bool {
+            $fullName = mb_strtolower($member->name);
+            $firstName = mb_strtolower(strtok($member->name, ' ') ?: $member->name);
+
+            return str_contains($haystack, '@'.$fullName)
+                || ($firstNameCounts->get($firstName) === 1 && preg_match('/@'.preg_quote($firstName, '/').'(?![\p{L}\p{N}])/u', $haystack) === 1);
+        })->values()->all());
+    }
+
+    /**
+     * Names offered by the @ picker in the comment box.
+     *
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function mentionableNames(): array
+    {
+        return $this->task->project->accessibleMembers()
+            ->reject(fn (User $member): bool => $member->id === auth()->id())
+            ->pluck('name')
+            ->values()
+            ->all();
     }
 };
 ?>
@@ -138,9 +199,21 @@ new class extends Component
             </ol>
 
             <form wire:submit="addComment" class="mt-3 rounded-2xl bg-white p-2 shadow-soft">
-                <x-rich-text-editor model="commentBody" :value="$commentBody" id="commentBodyPanel" label="Add a comment" placeholder="Write a comment..." min-height="4rem" compact />
+                <x-rich-text-editor model="commentBody" :value="$commentBody" id="commentBodyPanel" label="Add a comment" placeholder="Write a comment, type @name to mention someone" min-height="4rem" compact />
                 @error('commentBody') <p class="mt-1 px-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                <div class="mt-2 flex justify-end"><button type="submit" wire:loading.attr="disabled" wire:target="addComment" class="rounded-full bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"><span wire:loading.remove wire:target="addComment">Send</span><span wire:loading wire:target="addComment">Sending...</span></button></div>
+                <div class="mt-2 flex items-center justify-between gap-2">
+                    @if ($this->mentionableNames !== [])
+                        <div x-data="{ open: false }" class="relative">
+                            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="rounded-full px-2.5 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800">@ Mention</button>
+                            <ul x-show="open" x-cloak x-on:click.outside="open = false" class="absolute bottom-full left-0 z-20 mb-2 max-h-56 w-56 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1 shadow-lift">
+                                @foreach ($this->mentionableNames as $name)
+                                    <li><button type="button" x-on:click="open = false; Alpine.$data(document.getElementById('commentBodyPanel')).insertNode(document.createTextNode('@' + @js($name) + '\u00a0'))" class="w-full truncate rounded-xl px-3 py-1.5 text-left text-sm text-slate-700 hover:bg-slate-100">{{ $name }}</button></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @else
+                        <span></span>
+                    @endif<button type="submit" wire:loading.attr="disabled" wire:target="addComment" class="rounded-full bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"><span wire:loading.remove wire:target="addComment">Send</span><span wire:loading wire:target="addComment">Sending...</span></button></div>
             </form>
         </section>
     @else

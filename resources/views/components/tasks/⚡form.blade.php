@@ -15,6 +15,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -553,6 +554,41 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitasks')] class extends Compone
         return $this->project->statuses->first(fn (ProjectStatus $status): bool => $status->category === StatusCategory::Done);
     }
 
+    /**
+     * How many people follow this task, and whether you are one of them.
+     *
+     * @return array{count: int, mine: bool}
+     */
+    #[Computed]
+    public function watching(): array
+    {
+        $task = $this->task;
+
+        if ($task === null) {
+            return ['count' => 0, 'mine' => false];
+        }
+
+        return [
+            'count' => $task->watchers()->count(),
+            'mine' => $task->watchers()->whereKey(auth()->id())->exists(),
+        ];
+    }
+
+    public function toggleWatch(): void
+    {
+        $task = $this->task;
+        abort_if($task === null, 404);
+        $this->authorize('view', $task);
+        $task->watchers()->toggle([auth()->id()]);
+        unset($this->watching);
+    }
+
+    #[On('task-watchers-changed')]
+    public function refreshWatchers(): void
+    {
+        unset($this->watching);
+    }
+
     public function markDone(): void
     {
         $doneStatus = $this->doneStatus;
@@ -805,6 +841,7 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitasks')] class extends Compone
                         <button type="button" wire:click="markDone" class="hidden items-center gap-1.5 rounded-full bg-emerald-700 px-3.5 py-1.5 text-sm font-semibold text-white shadow-soft transition hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 sm:inline-flex"><span aria-hidden="true">✓</span> Mark done</button>
                     @endif
                 @endif
+                <button type="button" wire:click="toggleWatch" aria-pressed="{{ $this->watching['mine'] ? 'true' : 'false' }}" title="{{ $this->watching['mine'] ? 'Stop watching' : 'Watch to hear about changes and comments' }}" @class(['hidden rounded-full border px-3.5 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 md:inline-flex', 'border-indigo-200 bg-indigo-50 text-indigo-800' => $this->watching['mine'], 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50' => ! $this->watching['mine']])>{{ $this->watching['mine'] ? 'Watching' : 'Watch' }} · {{ $this->watching['count'] }}</button>
                 <button type="button" x-data="{ copied: false }" x-on:click="navigator.clipboard.writeText(@js(route('projects.board', ['project' => $projectId, 'task' => $taskId]))); copied = true; setTimeout(() => copied = false, 1600)" class="hidden rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 md:inline-flex"><span x-text="copied ? 'Link copied' : 'Copy link'">Copy link</span></button>
                 <button type="button" wire:click="$dispatch('task-modal-close')" aria-label="Close task details" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xl text-slate-500 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">×</button>
             </div>
