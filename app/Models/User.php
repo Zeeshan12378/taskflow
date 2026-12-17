@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -18,6 +19,11 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * The workspace team looked up once per request; false until resolved.
+     */
+    private Team|false|null $resolvedWorkspace = false;
 
     /** @return HasMany<Project, $this> */
     public function projects(): HasMany
@@ -37,6 +43,42 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsToMany(Team::class, 'team_members')
             ->withPivot('role')
             ->withTimestamps();
+    }
+
+    /** @return BelongsTo<Team, $this> */
+    public function currentTeam(): BelongsTo
+    {
+        return $this->belongsTo(Team::class, 'current_team_id');
+    }
+
+    /**
+     * The team whose workspace is open, or null for all workspaces. A team the
+     * person has since left counts as null.
+     */
+    public function currentWorkspace(): ?Team
+    {
+        if ($this->resolvedWorkspace === false) {
+            $this->resolvedWorkspace = $this->current_team_id === null
+                ? null
+                : $this->teams()->whereKey($this->current_team_id)->first();
+        }
+
+        return $this->resolvedWorkspace;
+    }
+
+    /**
+     * Opens a team's workspace, or all workspaces when null. Returns false for a team the person is not in.
+     */
+    public function switchWorkspace(?int $teamId): bool
+    {
+        if ($teamId !== null && ! $this->teams()->whereKey($teamId)->exists()) {
+            return false;
+        }
+
+        $this->forceFill(['current_team_id' => $teamId])->save();
+        $this->resolvedWorkspace = false;
+
+        return true;
     }
 
     /** @return HasMany<Task, $this> */
