@@ -19,6 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         pdo_pgsql pgsql bcmath intl zip gd mbstring exif pcntl opcache \
     && a2enmod rewrite headers \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf "upload_max_filesize = 8M\npost_max_size = 10M\n" > "$PHP_INI_DIR/conf.d/uploads.ini" \
     && rm -rf /var/lib/apt/lists/*
 
 # ---------- Stage 2: PHP dependencies ----------

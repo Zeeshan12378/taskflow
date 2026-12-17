@@ -127,6 +127,7 @@ Orbitask runs on Vercel's Container runtime (beta, all plans) with a Neon Postgr
    - `CRON_SECRET`: a random string of letters and numbers, 16 characters or more
    - `DEMO_DATA`: `true` to keep a demo workspace refreshed every night (optional)
    - `MAIL_MAILER` and its credentials, to send real invitation, password-reset and verification e-mails (optional; the default writes e-mails to the logs). Any SMTP provider with a free tier works, for example `MAIL_MAILER=smtp` with Brevo or Resend SMTP credentials
+   - Task images (optional; without these they are kept on the instance's disk, which is wiped on each deploy). Any S3-compatible bucket works. Backblaze B2 has 10 GB free: create a **private** bucket and an application key limited to it, then set `ATTACHMENTS_DISK=s3`, `AWS_BUCKET` (the bucket name), `AWS_ACCESS_KEY_ID` (the keyID), `AWS_SECRET_ACCESS_KEY` (the applicationKey), `AWS_ENDPOINT` (`https://` plus the bucket's S3 endpoint, such as `https://s3.us-east-005.backblazeb2.com`) and `AWS_DEFAULT_REGION` (the middle part of that endpoint, such as `us-east-005`). Images stay private: the app checks access and then sends the browser a signed link that expires after 10 minutes.
 4. Deploy. Pending migrations run when an instance starts (behind a Postgres advisory lock), and with `DEMO_DATA=true` the demo workspace is loaded on first start. Every push to `main` deploys to production, and every pull request gets a preview URL.
 
 How it runs:
