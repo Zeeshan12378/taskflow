@@ -683,11 +683,15 @@ class TasksTest extends TestCase
             ->call('saveDetailField', 'githubUrl')
             ->assertHasNoErrors()
             ->assertSee('https://github.com/taskflow/app/pull/42')
-            ->assertSee('set GitHub reference to https://github.com/taskflow/app/pull/42')
+            ->assertDispatched('task-modal-refresh')
             ->call('editDetailField', 'githubUrl')
             ->set('githubUrl', '')
             ->call('saveDetailField', 'githubUrl')
-            ->assertHasNoErrors()
+            ->assertHasNoErrors();
+
+        Livewire::actingAs($user)
+            ->test('tasks.discussion', ['projectId' => $project->id, 'taskId' => $task->id])
+            ->assertSee('set GitHub reference to https://github.com/taskflow/app/pull/42')
             ->assertSee('cleared GitHub reference');
 
         $this->assertDatabaseHas('tasks', ['id' => $task->id, 'github_url' => null]);
