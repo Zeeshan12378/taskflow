@@ -12,32 +12,32 @@ new #[Layout('layouts.app')] #[Title('Dashboard · Orbitask')] class extends Com
     #[Computed]
     public function projectCount(): int
     {
-        return Project::query()->accessibleTo(auth()->user())->count();
+        return Project::query()->inCurrentWorkspace(auth()->user())->count();
     }
 
     #[Computed]
     public function activeProjectCount(): int
     {
-        return Project::query()->accessibleTo(auth()->user())->where('status', 'active')->count();
+        return Project::query()->inCurrentWorkspace(auth()->user())->where('status', 'active')->count();
     }
 
     #[Computed]
     public function recentProjects()
     {
-        return Project::query()->accessibleTo(auth()->user())->with('team')->latest('updated_at')->limit(3)->get();
+        return Project::query()->inCurrentWorkspace(auth()->user())->with('team')->latest('updated_at')->limit(3)->get();
     }
 
     #[Computed]
     public function taskCount(): int
     {
-        return Task::query()->whereHas('project', fn ($query) => $query->accessibleTo(auth()->user()))->count();
+        return Task::query()->whereHas('project', fn ($query) => $query->inCurrentWorkspace(auth()->user()))->count();
     }
 
     #[Computed]
     public function completedTaskCount(): int
     {
         return Task::query()
-            ->whereHas('project', fn ($query) => $query->accessibleTo(auth()->user()))
+            ->whereHas('project', fn ($query) => $query->inCurrentWorkspace(auth()->user()))
             ->whereHas('status', fn ($query) => $query->where('is_complete', true))
             ->count();
     }
@@ -46,7 +46,7 @@ new #[Layout('layouts.app')] #[Title('Dashboard · Orbitask')] class extends Com
     public function overdueTaskCount(): int
     {
         return Task::query()
-            ->whereHas('project', fn ($query) => $query->accessibleTo(auth()->user()))
+            ->whereHas('project', fn ($query) => $query->inCurrentWorkspace(auth()->user()))
             ->whereDate('due_date', '<', today())
             ->whereHas('status', fn ($query) => $query->where('is_complete', false))
             ->count();
@@ -56,7 +56,7 @@ new #[Layout('layouts.app')] #[Title('Dashboard · Orbitask')] class extends Com
     public function upcomingTasks()
     {
         return Task::query()
-            ->whereHas('project', fn ($query) => $query->accessibleTo(auth()->user()))
+            ->whereHas('project', fn ($query) => $query->inCurrentWorkspace(auth()->user()))
             ->whereDate('due_date', '>=', today())
             ->whereHas('status', fn ($query) => $query->where('is_complete', false))
             ->with(['project:id,name', 'status:id,name,is_complete', 'assignee:id,name'])
@@ -175,7 +175,7 @@ new #[Layout('layouts.app')] #[Title('Dashboard · Orbitask')] class extends Com
                         <h3 class="mt-3 text-sm font-semibold text-slate-900 dark:text-white">Nothing scheduled</h3>
                         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Tasks with upcoming due dates will appear here.</p>
                         @if ($this->projectCount > 0)
-                            <a href="{{ route('projects.board', Project::query()->accessibleTo(auth()->user())->first()) }}" wire:navigate class="mt-3 inline-flex rounded-lg px-3 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-indigo-400 dark:hover:bg-indigo-500/10">Open a project board</a>
+                            <a href="{{ route('projects.board', Project::query()->inCurrentWorkspace(auth()->user())->first()) }}" wire:navigate class="mt-3 inline-flex rounded-lg px-3 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-indigo-400 dark:hover:bg-indigo-500/10">Open a project board</a>
                         @endif
                     </div>
                 @endif

@@ -98,6 +98,17 @@ class Project extends Model
     }
 
     /**
+     * Projects in the person's open workspace: a team's projects, or everything they can see.
+     */
+    public function scopeInCurrentWorkspace(Builder $query, User $user): Builder
+    {
+        $workspace = $user->currentWorkspace();
+
+        return $query->accessibleTo($user)
+            ->when($workspace !== null, fn (Builder $query) => $query->where('team_id', $workspace?->id));
+    }
+
+    /**
      * The highest role the person holds here: project owner, team role, or direct project role.
      */
     public function roleFor(User $user): ?Role

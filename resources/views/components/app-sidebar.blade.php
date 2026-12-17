@@ -48,11 +48,15 @@
         </button>
 
         @php
-            $sidebarProjects = \App\Models\Project::query()->accessibleTo(auth()->user())->orderBy('name')->get(['id', 'name']);
+            $sidebarProjects = \App\Models\Project::query()->inCurrentWorkspace(auth()->user())->orderBy('name')->get(['id', 'name']);
             $routeProject = request()->route('project');
             $currentProjectId = $routeProject instanceof \App\Models\Project ? $routeProject->id : (is_numeric($routeProject) ? (int) $routeProject : null);
             $projectsExpanded = request()->routeIs('projects.*');
         @endphp
+
+        <div class="px-3 pt-4">
+            <livewire:workspace-switcher />
+        </div>
 
         <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-6" aria-label="Main navigation">
             <a

@@ -225,6 +225,8 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
             $requestedTeam = request()->query('team');
             if (is_string($requestedTeam) && ctype_digit($requestedTeam) && auth()->user()->teams()->whereKey((int) $requestedTeam)->exists()) {
                 $this->teamId = $requestedTeam;
+            } elseif ($workspace = auth()->user()->currentWorkspace()) {
+                $this->teamId = (string) $workspace->id;
             }
 
             return;

@@ -48,7 +48,7 @@ new #[Layout('layouts.app')] #[Title('Projects · Orbitask')] class extends Comp
     #[Computed]
     public function projects(): LengthAwarePaginator
     {
-        return Project::query()->accessibleTo(auth()->user())->with('team')
+        return Project::query()->inCurrentWorkspace(auth()->user())->with('team')
             ->when(trim($this->search) !== '', function (Builder $query): void {
                 $term = '%'.trim($this->search).'%';
 

@@ -93,7 +93,7 @@
                             <x-brand-logo variant="full" class="h-auto w-36" />
                         </a>
                         <div class="hidden md:block">
-                            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Workspace</p>
+                            <p class="truncate text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ auth()->user()->currentWorkspace()?->name ?? 'All workspaces' }}</p>
                             <h1 class="truncate text-lg font-semibold text-slate-900 dark:text-white">{{ $title ?? 'Orbitask' }}</h1>
                         </div>
                     </div>
