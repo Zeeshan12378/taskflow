@@ -23,7 +23,12 @@ if [ -z "$APP_URL" ] && [ -n "$VERCEL_PROJECT_PRODUCTION_URL" ]; then
 fi
 
 # Migrations hold a Postgres advisory lock, which needs the direct connection.
-if [ "$DEMO_DATA" = "true" ]; then
+# Preview deployments share the production database, so only production
+# migrates: a pull request's migrations must not change live data before it
+# is merged. Set MIGRATE_ON_PREVIEW=true if previews get their own database.
+if [ "$VERCEL_ENV" = "preview" ] && [ "$MIGRATE_ON_PREVIEW" != "true" ]; then
+    echo "Preview deployment: skipping migrations."
+elif [ "$DEMO_DATA" = "true" ]; then
     php artisan app:prepare-database --demo --no-interaction
 else
     php artisan app:prepare-database --no-interaction
