@@ -121,7 +121,7 @@ All application routes except the public landing, information, login, and regist
 Orbitask runs on Vercel's Container runtime (beta, all plans) with a Neon Postgres database. `Dockerfile.vercel` builds a FrankenPHP image, and `vercel.json` registers the daily cron jobs.
 
 1. Import the GitHub repository at [vercel.com/new](https://vercel.com/new). Vercel picks the **Container** preset from `Dockerfile.vercel`.
-2. Under **Storage**, add **Neon** from the Marketplace and connect it to the project. This sets `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED`.
+2. Under **Storage**, add **Neon** from the Marketplace and connect it to the project. This sets `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED`; the app uses the direct `DATABASE_URL_UNPOOLED` connection, because PgBouncer breaks PHP prepared-statement cleanup inside transactions.
 3. Add these environment variables for Production:
    - `APP_KEY`: the output of `php artisan key:generate --show`
    - `CRON_SECRET`: a random string of letters and numbers, 16 characters or more
