@@ -4,9 +4,17 @@
 # that start together wait for each other instead of migrating twice.
 set -e
 
-# The Neon integration provides DATABASE_URL (pooled). Laravel reads DB_URL.
-if [ -z "$DB_URL" ] && [ -n "$DATABASE_URL" ]; then
-    export DB_URL="$DATABASE_URL"
+# The Neon integration provides DATABASE_URL (pooled, PgBouncer in transaction
+# mode) and DATABASE_URL_UNPOOLED (direct). Laravel reads DB_URL. Use the direct
+# connection: PHP's pdo_pgsql frees prepared statements with SQL DEALLOCATE,
+# which PgBouncer does not support, and the failed DEALLOCATE aborts the open
+# transaction (SQLSTATE 25P02), breaking the database cache and rate limiters.
+if [ -z "$DB_URL" ]; then
+    if [ -n "$DATABASE_URL_UNPOOLED" ]; then
+        export DB_URL="$DATABASE_URL_UNPOOLED"
+    elif [ -n "$DATABASE_URL" ]; then
+        export DB_URL="$DATABASE_URL"
+    fi
 fi
 
 # Use the production domain for links in e-mails unless APP_URL is set by hand.
@@ -14,12 +22,11 @@ if [ -z "$APP_URL" ] && [ -n "$VERCEL_PROJECT_PRODUCTION_URL" ]; then
     export APP_URL="https://$VERCEL_PROJECT_PRODUCTION_URL"
 fi
 
-# Migrate over the direct (unpooled) connection: advisory locks need a session.
-MIGRATE_URL="${DATABASE_URL_UNPOOLED:-$DB_URL}"
+# Migrations hold a Postgres advisory lock, which needs the direct connection.
 if [ "$DEMO_DATA" = "true" ]; then
-    DB_URL="$MIGRATE_URL" php artisan app:prepare-database --demo --no-interaction
+    php artisan app:prepare-database --demo --no-interaction
 else
-    DB_URL="$MIGRATE_URL" php artisan app:prepare-database --no-interaction
+    php artisan app:prepare-database --no-interaction
 fi
 
 php artisan config:cache --no-interaction
