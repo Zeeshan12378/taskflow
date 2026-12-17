@@ -7,6 +7,7 @@ use App\Models\TaskActivity;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -44,7 +45,7 @@ class TeamPulse
         foreach ($userIds as $userId) {
             $tasks = $open->where('assignee_id', $userId);
             $weekPoints = (int) $tasks
-                ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->lte($weekEnd))
+                ->filter(fn (Task $task): bool => $task->due_date !== null && Carbon::parse($task->due_date)->lte($weekEnd))
                 ->sum('story_points');
 
             $workload[$userId] = [
@@ -78,7 +79,7 @@ class TeamPulse
      * reviews done for others, helpful comments on others' tasks, and finished
      * tasks that unblocked a teammate.
      *
-     * @return Collection<int, array{user: User, reviews: int, helpful_comments: int, unblocks: int, total: int}>
+     * @return Collection<int, array{user: User, reviews: int, helpful_comments: int, unblocks: int, total: int<1, max>}>
      */
     public static function quietCredit(Team $team): Collection
     {
