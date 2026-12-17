@@ -209,6 +209,9 @@ new class extends Component
                             @if ($parsed['person'])
                                 <span @class(['rounded-full px-2.5 py-0.5 text-xs', 'bg-indigo-50 text-indigo-700' => $this->targetAssignee, 'bg-red-50 text-red-700' => ! $this->targetAssignee])>{{ $this->targetAssignee?->name ?? '@'.$parsed['person'].' not found' }}</span>
                             @endif
+                            @if ($this->targetAssignee && ($warning = \App\Support\TeamPulse::capacityWarning($this->targetAssignee)))
+                                <span class="basis-full rounded-xl bg-amber-50 px-3 py-1.5 text-xs text-amber-800">{{ $warning }}</span>
+                            @endif
                             @if ($parsed['priority'])
                                 <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs capitalize text-amber-800">{{ $parsed['priority'] }}</span>
                             @endif

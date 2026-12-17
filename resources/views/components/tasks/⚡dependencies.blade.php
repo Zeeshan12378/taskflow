@@ -188,6 +188,9 @@ new class extends Component
                         <span @class(['h-2 w-2 shrink-0 rounded-full', 'bg-emerald-500' => $blocker->status->is_complete, 'bg-amber-500' => ! $blocker->status->is_complete]) aria-hidden="true"></span>
                         <span class="shrink-0 font-mono text-[11px] text-slate-500">{{ $blocker->issueKey($this->project) }}</span>
                         <button type="button" wire:click="openTask({{ $blocker->id }})" @class(['min-w-0 flex-1 truncate text-left text-sm font-medium hover:text-indigo-700 focus:outline-none focus-visible:underline', 'text-slate-400 line-through' => $blocker->status->is_complete, 'text-slate-900' => ! $blocker->status->is_complete])>{{ $blocker->title }}</button>
+                        @if (! $blocker->status->is_complete && $blocker->pivot?->created_at)
+                            <span title="Linked {{ $blocker->pivot->created_at->toDayDateTimeString() }}" @class(['shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium', 'bg-red-50 text-red-700' => $blocker->pivot->created_at->lt(now()->subDays(3)), 'bg-slate-100 text-slate-600' => ! $blocker->pivot->created_at->lt(now()->subDays(3))])>waiting {{ $blocker->pivot->created_at->diffForHumans(null, true) }}</span>
+                        @endif
                         <span class="sr-only">{{ $blocker->status->is_complete ? 'done' : 'not done yet' }}</span>
                         @if ($this->canEdit)
                             <button type="button" wire:click="removeBlocker({{ $blocker->id }})" aria-label="Remove the link to {{ $blocker->title }}" class="shrink-0 rounded-full px-2 text-slate-400 hover:bg-slate-100 hover:text-red-600">×</button>
