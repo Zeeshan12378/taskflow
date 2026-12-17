@@ -599,9 +599,9 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
             'reviewerId' => ['reviewerId' => [$currentStatus?->requiresReviewer() ? 'required' : 'nullable', 'integer', Rule::in($project->accessibleMemberIds())]],
             'cycleId' => ['cycleId' => ['nullable', 'integer', ...$this->cycleAssignmentRules($project, $task->cycle_id)]],
             'storyPoints' => ['storyPoints' => ['nullable', 'integer', Rule::in([1, 2, 3, 5, 8, 13, 21])]],
-            'blockedReason' => ['blockedReason' => [strtolower((string) $currentStatus?->name) === 'blocked' ? 'required' : 'nullable', 'string', 'max:10000']],
+            'blockedReason' => ['blockedReason' => [$currentStatus?->isBlocked() ? 'required' : 'nullable', 'string', 'max:10000']],
         };
-        if ($field === 'blockedReason' && strtolower((string) $currentStatus?->name) === 'blocked' && RichText::isEmpty($this->blockedReason)) {
+        if ($field === 'blockedReason' && $currentStatus?->isBlocked() && RichText::isEmpty($this->blockedReason)) {
             $this->addError('blockedReason', 'A blocked reason is required.');
 
             return;
@@ -619,7 +619,7 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
             return;
         }
 
-        if ($field === 'statusId' && strtolower(trim($status->name)) === 'blocked' && RichText::isEmpty($task->blocked_reason)) {
+        if ($field === 'statusId' && $status->isBlocked() && RichText::isEmpty($task->blocked_reason)) {
             $this->addError('statusId', 'Add a blocked reason before moving this task to Blocked.');
 
             return;
@@ -640,7 +640,7 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
         $value = in_array($field, ['githubUrl', 'assigneeId', 'reviewerId', 'cycleId', 'storyPoints'], true) && blank($value) ? null : $value;
         $attributes = [$databaseField => $value];
 
-        if ($field === 'statusId' && strtolower(trim($status->name)) !== 'blocked') {
+        if ($field === 'statusId' && ! $status->isBlocked()) {
             $attributes['blocked_reason'] = null;
             $this->blockedReason = '';
         }
@@ -659,8 +659,8 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
         $this->description = RichText::sanitize($this->description);
         $this->blockedReason = trim(RichText::sanitize($this->blockedReason));
         $this->trimChecklistItemText();
-        $statusIsBlocked = strtolower((string) $project->statuses()->whereKey($this->statusId)->value('name')) === 'blocked';
         $targetStatus = $project->statuses()->whereKey($this->statusId)->first();
+        $statusIsBlocked = $targetStatus?->isBlocked() ?? false;
         $canAssignTeamCycle = $project->team?->members->contains('id', auth()->id()) ?? false;
         $currentStatusId = $this->taskId === null ? null : $project->tasks()->whereKey($this->taskId)->value('project_status_id');
         $currentCycleId = $this->taskId === null ? null : $project->tasks()->whereKey($this->taskId)->value('cycle_id');

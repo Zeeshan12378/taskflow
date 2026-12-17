@@ -166,7 +166,7 @@ new #[Layout('layouts.app')] #[Title('Project board · TaskFlow')] class extends
         }
 
         if ($this->blockedOnly) {
-            $query->whereHas('status', fn (Builder $query) => $query->whereRaw('lower(name) = ?', ['blocked']));
+            $query->whereHas('status', fn (Builder $query) => $query->blocked());
         }
 
         return $query->orderBy('board_position')
@@ -277,15 +277,15 @@ new #[Layout('layouts.app')] #[Title('Project board · TaskFlow')] class extends
                 return;
             }
 
-            if (strtolower(trim($status->name)) === 'blocked' && blank($task->blocked_reason)) {
-                $this->feedback('Add a blocked reason in task details before moving this task to Blocked.', 'error');
+            if ($status->isBlocked() && blank($task->blocked_reason)) {
+                $this->feedback('Add a blocked reason in task details before moving this task to '.$status->name.'.', 'error');
 
                 return;
             }
 
             DB::transaction(fn () => $task->update([
                 'project_status_id' => $status->id,
-                'blocked_reason' => strtolower(trim($status->name)) === 'blocked' ? $task->blocked_reason : null,
+                'blocked_reason' => $status->isBlocked() ? $task->blocked_reason : null,
             ]));
             $this->feedback('Task moved to '.$status->name.'.');
             unset($this->tasksByStatus);
@@ -322,8 +322,8 @@ new #[Layout('layouts.app')] #[Title('Project board · TaskFlow')] class extends
                     return null;
                 }
 
-                if (strtolower(trim($status->name)) === 'blocked' && blank($task->blocked_reason)) {
-                    $this->feedback('Add a blocked reason in task details before moving this task to Blocked.', 'error');
+                if ($status->isBlocked() && blank($task->blocked_reason)) {
+                    $this->feedback('Add a blocked reason in task details before moving this task to '.$status->name.'.', 'error');
 
                     return null;
                 }
@@ -351,7 +351,7 @@ new #[Layout('layouts.app')] #[Title('Project board · TaskFlow')] class extends
 
             $task->project_status_id = $status->id;
             $task->board_position = $position;
-            $task->blocked_reason = strtolower(trim($status->name)) === 'blocked' ? $task->blocked_reason : null;
+            $task->blocked_reason = $status->isBlocked() ? $task->blocked_reason : null;
             $task->save();
 
             $this->persistTaskOrder($project, $sourceTaskIds);
@@ -396,7 +396,7 @@ new #[Layout('layouts.app')] #[Title('Project board · TaskFlow')] class extends
             return;
         }
 
-        if (strtolower(trim($status->name)) === 'blocked') {
+        if ($status->isBlocked()) {
             $this->feedback('Use the full task form to add a blocked reason before creating a task in this column.', 'error');
 
             return;

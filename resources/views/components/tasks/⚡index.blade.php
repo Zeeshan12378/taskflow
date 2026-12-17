@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\StatusCategory;
 use App\Models\Project;
 use App\Models\ProjectLabel;
 use App\Models\ProjectStatus;
@@ -166,7 +167,7 @@ new #[Layout('layouts.app')] #[Title('Tasks · TaskFlow')] class extends Compone
 
         return [
             'assigned' => (clone $base)->where('assignee_id', auth()->id())->count(),
-            'reviews' => (clone $base)->where('reviewer_id', auth()->id())->whereHas('status', fn (Builder $status) => $status->whereRaw('lower(name) in (?, ?, ?, ?)', ['verify', 'in review', 'qa', 'quality assurance']))->count(),
+            'reviews' => (clone $base)->where('reviewer_id', auth()->id())->whereHas('status', fn (Builder $status) => $status->where('category', StatusCategory::Review->value))->count(),
             'overdue' => $open((clone $base)->whereDate('due_date', '<', today()))->count(),
             'due_soon' => $open((clone $base)->whereBetween('due_date', [today(), today()->addDays(7)]))->count(),
         ];
@@ -209,7 +210,7 @@ new #[Layout('layouts.app')] #[Title('Tasks · TaskFlow')] class extends Compone
             ->when($this->dueFilter === 'none', fn (Builder $query) => $query->whereNull('due_date'))
             ->when($this->dueFrom !== '', fn (Builder $query) => $query->whereDate('due_date', '>=', $this->dueFrom))
             ->when($this->dueTo !== '', fn (Builder $query) => $query->whereDate('due_date', '<=', $this->dueTo))
-            ->when($this->onlyAssignedToMe && $this->blockedOnly, fn (Builder $query) => $query->whereHas('status', fn (Builder $status) => $status->whereRaw('lower(name) = ?', ['blocked'])))
+            ->when($this->onlyAssignedToMe && $this->blockedOnly, fn (Builder $query) => $query->whereHas('status', fn (Builder $status) => $status->blocked()))
             ->when($this->onlyAssignedToMe && $this->cycleFilter === 'none', fn (Builder $query) => $query->whereNull('cycle_id'))
             ->when($this->onlyAssignedToMe && ctype_digit($this->cycleFilter), function (Builder $query): void {
                 $cycleId = $this->availableCycles->firstWhere('id', (int) $this->cycleFilter)?->id;

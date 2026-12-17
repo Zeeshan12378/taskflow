@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\StatusCategory;
 use App\Models\Project;
 use App\Models\ProjectStatus;
 use App\Models\User;
@@ -39,6 +40,8 @@ new #[Layout('layouts.app')] #[Title('Project details · TaskFlow')] class exten
     public string $statusName = '';
 
     public string $statusColor = 'slate';
+
+    public string $statusCategory = 'in_progress';
 
     public ?int $editingStatusId = null;
 
@@ -215,6 +218,7 @@ new #[Layout('layouts.app')] #[Title('Project details · TaskFlow')] class exten
         $this->editingStatusId = $status->id;
         $this->statusName = $status->name;
         $this->statusColor = $status->color ?? 'slate';
+        $this->statusCategory = $status->category->value;
         $this->resetValidation();
     }
 
@@ -227,29 +231,31 @@ new #[Layout('layouts.app')] #[Title('Project details · TaskFlow')] class exten
         $validated = $this->validate([
             'statusName' => ['required', 'string', 'max:80', Rule::unique('project_statuses', 'name')->where('project_id', $project->id)->ignore($status?->id)],
             'statusColor' => ['required', Rule::in(['slate', 'blue', 'emerald', 'amber', 'red', 'gray', 'violet', 'rose'])],
+            'statusCategory' => ['required', Rule::enum(StatusCategory::class)],
         ]);
 
         if ($status) {
-            $status->update(['name' => $validated['statusName'], 'color' => $validated['statusColor']]);
+            $status->update(['name' => $validated['statusName'], 'color' => $validated['statusColor'], 'category' => $validated['statusCategory']]);
             $this->feedback('Workflow column updated.');
         } else {
             $project->statuses()->create([
                 'name' => $validated['statusName'],
                 'color' => $validated['statusColor'],
+                'category' => $validated['statusCategory'],
                 'position' => (int) $project->statuses()->max('position') + 1,
                 'is_complete' => false,
             ]);
             $this->feedback('Workflow column added.');
         }
 
-        $this->reset('statusName', 'editingStatusId');
+        $this->reset('statusName', 'editingStatusId', 'statusCategory');
         $this->statusColor = 'slate';
         unset($this->project);
     }
 
     public function cancelStatusEdit(): void
     {
-        $this->reset('statusName', 'editingStatusId');
+        $this->reset('statusName', 'editingStatusId', 'statusCategory');
         $this->statusColor = 'slate';
         $this->resetValidation();
     }
@@ -472,6 +478,7 @@ new #[Layout('layouts.app')] #[Title('Project details · TaskFlow')] class exten
                 <div><h2 class="text-base font-semibold text-slate-900 dark:text-white">{{ $editingStatusId ? 'Edit workflow column' : 'Add workflow column' }}</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Configure the stages used on this project’s board.</p></div>
                 <div><label for="statusName" class="block text-sm font-medium text-slate-900 dark:text-slate-200">Column name</label><input id="statusName" type="text" wire:model="statusName" maxlength="80" placeholder="For example, Code Review" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">@error('statusName')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
                 <div><label for="statusColor" class="block text-sm font-medium text-slate-900 dark:text-slate-200">Accent color</label><select id="statusColor" wire:model="statusColor" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">@foreach (['slate', 'blue', 'emerald', 'amber', 'red', 'gray', 'violet', 'rose'] as $color)<option value="{{ $color }}">{{ ucfirst($color) }}</option>@endforeach</select>@error('statusColor')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
+                <div><label for="statusCategory" class="block text-sm font-medium text-slate-900 dark:text-slate-200">Column type</label><select id="statusCategory" wire:model="statusCategory" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">@foreach (StatusCategory::cases() as $category)<option value="{{ $category->value }}">{{ $category->label() }}</option>@endforeach</select><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Review columns need a reviewer and Blocked columns need a reason, whatever the column is called.</p>@error('statusCategory')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
                 <div class="flex flex-wrap gap-2"><button type="submit" wire:loading.attr="disabled" wire:target="saveStatus" class="min-h-10 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"><span wire:loading.remove wire:target="saveStatus">{{ $editingStatusId ? 'Save column' : 'Add column' }}</span><span wire:loading wire:target="saveStatus">Saving...</span></button>@if ($editingStatusId)<button type="button" wire:click="cancelStatusEdit" class="min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">Cancel edit</button>@endif</div>
             </form>
             <div class="space-y-4">
