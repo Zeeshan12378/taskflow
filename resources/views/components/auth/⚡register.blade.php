@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -18,8 +20,21 @@ new #[Layout('layouts.app')] #[Title('Create your account · TaskFlow')] class e
 
     public string $password_confirmation = '';
 
+    /**
+     * Accounts one IP address may create per hour.
+     */
+    private const MAX_REGISTRATIONS_PER_HOUR = 5;
+
     public function register(): void
     {
+        $throttleKey = 'register|'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_REGISTRATIONS_PER_HOUR)) {
+            $this->addError('email', 'Too many accounts were created from this network. Please try again in '.ceil(RateLimiter::availableIn($throttleKey) / 60).' minutes.');
+
+            return;
+        }
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -31,6 +46,10 @@ new #[Layout('layouts.app')] #[Title('Create your account · TaskFlow')] class e
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
+
+        RateLimiter::hit($throttleKey, 3600);
+
+        event(new Registered($user));
 
         Auth::login($user);
 

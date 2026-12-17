@@ -22,6 +22,7 @@ class DemoSeederTest extends TestCase
 
         $this->assertGuest();
         $this->assertTrue(Auth::validate(['email' => DemoSeeder::EMAIL, 'password' => DemoSeeder::PASSWORD]));
+        $this->assertTrue(User::query()->where('email', DemoSeeder::EMAIL)->sole()->hasVerifiedEmail());
 
         $team = Team::query()->sole();
         $this->assertSame(5, $team->members()->count());

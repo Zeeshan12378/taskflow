@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -16,6 +17,22 @@ Route::livewire('/login', 'auth.login')
 Route::livewire('/register', 'auth.register')
     ->middleware('guest')
     ->name('register');
+
+Route::livewire('/forgot-password', 'auth.forgot-password')
+    ->middleware('guest')
+    ->name('password.request');
+
+Route::livewire('/reset-password/{token}', 'auth.reset-password')
+    ->middleware('guest')
+    ->name('password.reset');
+
+Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+    $request->fulfill();
+
+    return redirect()->route('dashboard');
+})
+    ->middleware(['auth', 'signed', 'throttle:6,1'])
+    ->name('verification.verify');
 
 Route::livewire('/dashboard', 'dashboard.index')
     ->middleware('auth')

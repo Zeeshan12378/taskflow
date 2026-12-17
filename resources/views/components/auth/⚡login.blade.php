@@ -15,6 +15,13 @@ new #[Layout('layouts.app')] #[Title('Sign in · TaskFlow')] class extends Compo
 
     public bool $remember = false;
 
+    public ?string $statusMessage = null;
+
+    public function mount(): void
+    {
+        $this->statusMessage = session('status');
+    }
+
     public function login(): void
     {
         $this->validate([
@@ -70,6 +77,12 @@ new #[Layout('layouts.app')] #[Title('Sign in · TaskFlow')] class extends Compo
         </div>
 
         <div class="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+            @if ($statusMessage)
+                <p role="status" class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                    {{ $statusMessage }}
+                </p>
+            @endif
+
             <form wire:submit="login" class="space-y-5">
                 <div>
                     <label for="email" class="block text-sm font-medium text-slate-900 dark:text-slate-200">
@@ -99,9 +112,15 @@ new #[Layout('layouts.app')] #[Title('Sign in · TaskFlow')] class extends Compo
                 </div>
 
                 <div x-data="{ showPassword: false }">
-                    <label for="password" class="block text-sm font-medium text-slate-900 dark:text-slate-200">
-                        Password
-                    </label>
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="password" class="block text-sm font-medium text-slate-900 dark:text-slate-200">
+                            Password
+                        </label>
+
+                        <a href="{{ route('password.request') }}" class="text-sm font-medium text-indigo-600 transition hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 focus:outline-none focus-visible:underline">
+                            Forgot password?
+                        </a>
+                    </div>
 
                     <div class="relative mt-1.5">
                         <input

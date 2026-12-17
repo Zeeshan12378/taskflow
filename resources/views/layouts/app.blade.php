@@ -109,6 +109,10 @@
                 </header>
 
                 <div class="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+                    @unless (auth()->user()->hasVerifiedEmail())
+                        <livewire:account.verify-email-banner />
+                    @endunless
+
                     {{ $slot }}
 
                     <footer class="mt-auto hidden border-t border-slate-200 bg-white px-6 py-5 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 md:block">
