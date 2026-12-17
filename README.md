@@ -1,6 +1,6 @@
 # TaskFlow
 
-TaskFlow is an internal project and task management application for teams doing software development, bug tracking, review, QA, planning, and delivery. It is built with Laravel 13, Livewire 4 single-file components, Tailwind CSS 4, Vite, and SQLite for local development.
+TaskFlow is a project and task management application for software teams: boards, sprints, bug tracking, review, QA, planning, and delivery in one place. It is built with Laravel 13, Livewire 4 single-file components, Tailwind CSS 4, Vite, and SQLite for local development.
 
 For an AI-oriented architecture and continuation guide, read [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md). The broader product plan is in [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md); the application code and migrations are authoritative when the plan is out of date.
 
