@@ -14,11 +14,19 @@ class MarketingPagesTest extends TestCase
             ->assertDontSee('Choose appearance')
             ->assertSee('images/brand/orbitasks-full.svg', false)
             ->assertSee(route('features'))
-            ->assertSee(route('about'));
+            ->assertSee(route('about'))
+            ->assertSee(route('ai'))
+            ->assertSee('AI that does');
 
         $this->get(route('features'))
             ->assertOk()
             ->assertSee('A flexible workspace for the work ahead')
+            ->assertSee(route('register'));
+
+        $this->get(route('ai'))
+            ->assertOk()
+            ->assertSee('In development')
+            ->assertSee('Break it down')
             ->assertSee(route('register'));
 
         $this->get(route('about'))

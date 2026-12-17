@@ -32,6 +32,7 @@
             ['q' => 'Does it work on my phone?', 'a' => 'Every screen works in the mobile browser, and you can add Orbitasks to your home screen.'],
             ['q' => 'Who can see my workspace?', 'a' => 'Only people you invite. Viewers can read and comment but cannot change tasks.'],
             ['q' => 'Can I break big tasks down?', 'a' => 'Yes. Tasks hold subtasks, and subtasks can hold smaller steps of their own.'],
+            ['q' => 'Is there AI in Orbitasks?', 'a' => 'It is in development. Writing tasks from notes, breaking work down, thread summaries and sprint planning are coming soon, powered by Claude.'],
             ['q' => 'Can I add screenshots to a task?', 'a' => 'Yes. Drag, paste or pick up to 20 images per task. They are stored privately and only your team can open them.'],
         ];
     @endphp
@@ -125,6 +126,29 @@
                 <div class="ml-4 flex justify-between border-l-2 border-slate-200 px-3 py-2.5"><span>“Plan your first sprint” email</span><span class="font-semibold text-blue-700">In review</span></div>
                 <div class="ml-10 flex justify-between border-l-2 border-slate-200 px-3 py-2.5"><span>Check copy on mobile</span><span class="font-semibold text-slate-600">To do</span></div>
                 <div class="flex justify-between rounded-xl bg-slate-50 px-3 py-2.5"><span>Design the template</span><span class="font-semibold text-emerald-700">Done</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-5 pb-24 sm:px-8" aria-labelledby="ai-coming-soon">
+        <div class="overflow-hidden rounded-[2rem] border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-indigo-50 p-8 sm:p-12">
+            <div class="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+                <div>
+                    <span class="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-amber-900"><span class="h-2 w-2 animate-pulse rounded-full bg-amber-500 motion-reduce:animate-none" aria-hidden="true"></span>Coming soon · In development</span>
+                    <h2 id="ai-coming-soon" class="mt-4 text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl">
+                        AI that does <span class="font-serif font-normal italic tracking-normal text-indigo-500">the busywork.</span>
+                    </h2>
+                    <p class="mt-4 max-w-xl text-lg leading-8 text-slate-600">We are building AI into Orbitasks, powered by Claude. Turn rough notes into tasks, break big work into steps, catch up on long threads and plan sprints that fit your team.</p>
+                    <a href="{{ route('ai') }}" class="mt-7 inline-flex rounded-full bg-indigo-600 px-6 py-3 text-base font-semibold text-white shadow-soft transition hover:bg-indigo-700">See what’s coming</a>
+                </div>
+                <ul class="grid gap-3 sm:grid-cols-2">
+                    @foreach (['Write it for me' => 'A full task from one line', 'Break it down' => 'Subtasks in the right order', 'Catch me up' => 'Long threads in a few lines', 'Sprint planner' => 'Plans that fit real capacity'] as $aiTitle => $aiBody)
+                        <li class="rounded-2xl border border-white bg-white/80 p-4 shadow-soft">
+                            <p class="font-display font-bold text-slate-900">{{ $aiTitle }}</p>
+                            <p class="mt-1 text-sm text-slate-600">{{ $aiBody }}</p>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
         </div>
     </section>

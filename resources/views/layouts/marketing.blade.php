@@ -28,6 +28,7 @@
                 <a href="{{ route('home') }}" @class(['text-sm font-medium transition hover:text-indigo-600', 'text-indigo-600'=> request()->routeIs('home'), 'text-slate-600'=> ! request()->routeIs('home')])>Home</a>
                 <a href="{{ route('features') }}" @class(['text-sm font-medium transition hover:text-indigo-600', 'text-indigo-600'=> request()->routeIs('features'), 'text-slate-600'=> ! request()->routeIs('features')])>Features</a>
                 <a href="{{ route('about') }}" @class(['text-sm font-medium transition hover:text-indigo-600', 'text-indigo-600'=> request()->routeIs('about'), 'text-slate-600'=> ! request()->routeIs('about')])>About</a>
+                <a href="{{ route('ai') }}" @class(['inline-flex items-center gap-1.5 text-sm font-medium transition hover:text-indigo-600', 'text-indigo-600'=> request()->routeIs('ai'), 'text-slate-600'=> ! request()->routeIs('ai')])>AI <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">Soon</span></a>
             </div>
 
             <div class="flex items-center gap-2">
@@ -52,6 +53,7 @@
                     <a href="{{ route('home') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-slate-100">Home</a>
                     <a href="{{ route('features') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-slate-100">Features</a>
                     <a href="{{ route('about') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-slate-100">About</a>
+                    <a href="{{ route('ai') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-slate-100">AI (coming soon)</a>
                     <div class="mt-2 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3">
                         @auth
                             <a href="{{ route('dashboard') }}" class="rounded-lg border border-slate-200 px-3 py-2.5 text-center text-sm font-semibold">Dashboard</a>
@@ -78,6 +80,7 @@
             <div class="flex gap-5 text-sm text-slate-500">
                 <a href="{{ route('features') }}" class="hover:text-indigo-600">Features</a>
                 <a href="{{ route('about') }}" class="hover:text-indigo-600">About</a>
+                <a href="{{ route('ai') }}" class="hover:text-indigo-600">AI (coming soon)</a>
                 <a href="{{ route('login') }}" class="hover:text-indigo-600">Log in</a>
             </div>
         </div>
