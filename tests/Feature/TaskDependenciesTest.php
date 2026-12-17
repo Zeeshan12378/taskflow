@@ -30,7 +30,7 @@ class TaskDependenciesTest extends TestCase
 
         $this->assertSame([$design->id], $build->blockedBy()->pluck('tasks.id')->all());
         $this->assertSame([$build->id], $design->blocking()->pluck('tasks.id')->all());
-        $this->assertSame('set blocked by to WR-1 Design the page', $build->activities()->latest('id')->first()->summary());
+        $this->assertSame('marked this blocked by WR-1 Design the page', $build->activities()->latest('id')->first()->summary());
 
         Livewire::actingAs($owner)
             ->test('projects.board', ['project' => $project->id])

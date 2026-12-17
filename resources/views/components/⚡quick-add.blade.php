@@ -174,6 +174,7 @@ new class extends Component
         <kbd class="hidden rounded-md border border-slate-200 px-1.5 font-sans text-[11px] text-slate-400 lg:inline">⌘K</kbd>
     </button>
 
+    @teleport('body')
     <div x-show="open" x-cloak x-transition.opacity class="fixed inset-0 z-[60] flex items-start justify-center bg-slate-950/40 p-4 pt-[12vh] backdrop-blur-sm" x-on:click.self="open = false">
         <section role="dialog" aria-modal="true" aria-label="Quick add a task" class="w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lift" x-trap.noscroll="open">
             <form wire:submit="create" class="border-b border-slate-100 p-4">
@@ -249,4 +250,5 @@ new class extends Component
             </div>
         </section>
     </div>
+    @endteleport
 </div>

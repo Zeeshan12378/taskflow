@@ -334,10 +334,10 @@
     text-decoration: underline;
 }
 
-.rich-text-content [data-text-color="#dc2626"], .rich-text-output [data-text-color="#dc2626"] { color: #dc2626; }
-.rich-text-content [data-text-color="#2563eb"], .rich-text-output [data-text-color="#2563eb"] { color: #2563eb; }
-.rich-text-content [data-text-color="#16a34a"], .rich-text-output [data-text-color="#16a34a"] { color: #16a34a; }
-.rich-text-content [data-text-color="#9333ea"], .rich-text-output [data-text-color="#9333ea"] { color: #9333ea; }
+.rich-text-content [data-text-color="#dc2626"], .rich-text-output [data-text-color="#dc2626"] { color: #B3362B; }
+.rich-text-content [data-text-color="#2563eb"], .rich-text-output [data-text-color="#2563eb"] { color: #E4572E; }
+.rich-text-content [data-text-color="#16a34a"], .rich-text-output [data-text-color="#16a34a"] { color: #3F6B4E; }
+.rich-text-content [data-text-color="#9333ea"], .rich-text-output [data-text-color="#9333ea"] { color: #9A5233; }
 
 .rich-text-content table,
 .rich-text-output table {

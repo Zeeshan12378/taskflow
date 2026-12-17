@@ -16,7 +16,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Component
+new #[Layout('layouts.app')] #[Title('Task · Orbitasks')] class extends Component
 {
     #[Locked]
     public int $projectId;

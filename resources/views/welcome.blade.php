@@ -21,10 +21,10 @@
         $memberFeatures = [
             ['title' => 'Focus mode', 'body' => 'Pings wait while you focus. Teammates see when you’re back, so nobody has to chase you.', 'tint' => 'bg-indigo-100 text-indigo-800'],
             ['title' => 'Capacity check', 'body' => 'Assigning to someone who is already full shows a warning and suggests a teammate with room.', 'tint' => 'bg-amber-100 text-amber-800'],
-            ['title' => 'Unblock requests', 'body' => 'Say “I’m blocked” in one tap. The owner gets context and a clock shows how long work has waited.', 'tint' => 'bg-red-100 text-red-800'],
+            ['title' => 'Waiting clocks', 'body' => 'Link what a task is blocked by. A clock shows how long it has waited, and the assignee hears the moment it is free.', 'tint' => 'bg-red-100 text-red-800'],
             ['title' => 'Auto check-in', 'body' => 'No stand-up meeting. Your daily update is drafted from what you moved yesterday.', 'tint' => 'bg-emerald-100 text-emerald-800'],
-            ['title' => 'Handoff mode', 'body' => 'Going on leave? Open work is handed over with a note, so nothing gets lost.', 'tint' => 'bg-blue-100 text-blue-800'],
-            ['title' => 'Quiet credit', 'body' => 'Reviews, unblocks and helping others count in the weekly recap, with kudos from the team.', 'tint' => 'bg-slate-200 text-slate-800'],
+            ['title' => 'Handoff mode', 'body' => 'Going on leave? Pick a teammate to cover and your open work moves to them, so nothing gets lost.', 'tint' => 'bg-blue-100 text-blue-800'],
+            ['title' => 'Quiet credit', 'body' => 'Reviews, unblocks and helpful comments on others’ work count in the team’s weekly credit.', 'tint' => 'bg-slate-200 text-slate-800'],
         ];
 
         $faqs = [
@@ -32,6 +32,7 @@
             ['q' => 'Does it work on my phone?', 'a' => 'Every screen works in the mobile browser, and you can add Orbitasks to your home screen.'],
             ['q' => 'Who can see my workspace?', 'a' => 'Only people you invite. Viewers can read and comment but cannot change tasks.'],
             ['q' => 'Can I break big tasks down?', 'a' => 'Yes. Tasks hold subtasks, and subtasks can hold smaller steps of their own.'],
+            ['q' => 'Can I add screenshots to a task?', 'a' => 'Yes. Drag, paste or pick up to 20 images per task. They are stored privately and only your team can open them.'],
         ];
     @endphp
 
@@ -104,7 +105,7 @@
             </h2>
             <p class="mt-5 text-lg leading-8 text-slate-600">Break work into subtasks, and subtasks into smaller steps. Keep the discussion, the people and the dates right beside the work.</p>
             <ul class="mt-6 space-y-3 font-semibold">
-                @foreach (['Nested subtasks, as deep as you need', 'Task keys, priorities and due dates', 'Comments and activity on every task', 'Board, list and calendar views'] as $point)
+                @foreach (['Nested subtasks, three levels deep', 'Image attachments: drop, paste or pick', 'Blocked-by links between tasks', 'Comments and activity on every task', 'Quick add with ⌘K, in plain words', 'Board, list and calendar views'] as $point)
                     <li class="flex items-center gap-3">
                         <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-600 text-white">
                             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
@@ -129,7 +130,7 @@
     </section>
 
     <section class="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
-        <p class="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">Coming to Orbitasks</p>
+        <p class="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">New in Orbitasks</p>
         <h2 class="mt-3 max-w-3xl text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl">
             Built for the people <span class="font-serif font-normal italic tracking-normal text-indigo-500">doing the work.</span>
         </h2>

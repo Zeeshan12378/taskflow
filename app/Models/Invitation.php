@@ -83,7 +83,7 @@ class Invitation extends Model
      */
     public function targetName(): string
     {
-        return $this->team->name ?? $this->project->name ?? 'Orbitask';
+        return $this->team->name ?? $this->project->name ?? 'Orbitasks';
     }
 
     public function isFor(User $user): bool

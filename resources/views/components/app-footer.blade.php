@@ -1,7 +1,7 @@
 <footer class="hidden border-t border-slate-200 bg-white sm:block">
     <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <p class="text-sm text-slate-500">
-            &copy; {{ date('Y') }} Orbitask. All rights reserved.
+            &copy; {{ date('Y') }} Orbitasks. All rights reserved.
         </p>
 
         <nav class="flex items-center gap-4 text-sm" aria-label="Footer navigation">

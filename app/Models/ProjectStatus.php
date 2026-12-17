@@ -76,14 +76,14 @@ class ProjectStatus extends Model
     public function accentHex(): string
     {
         return match ($this->color) {
-            'blue' => '#60A5FA',
-            'emerald' => '#34D399',
-            'amber' => '#FBBF24',
-            'red' => '#F87171',
-            'gray' => '#9CA3AF',
-            'violet' => '#A78BFA',
-            'rose' => '#FB7185',
-            default => '#94A3B8',
+            'blue' => '#CB8058',
+            'emerald' => '#6A9C76',
+            'amber' => '#F2B33D',
+            'red' => '#D6604F',
+            'gray' => '#A39282',
+            'violet' => '#9A5233',
+            'rose' => '#E78F82',
+            default => '#B8A794',
         };
     }
 }
