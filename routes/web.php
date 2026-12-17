@@ -63,6 +63,21 @@ Route::livewire('/teams', 'teams.index')
     ->middleware('auth')
     ->name('teams.index');
 
+Route::get('/pulse', function () {
+    $user = auth()->user();
+    $team = ($user->current_team_id !== null ? $user->teams()->find($user->current_team_id) : null)
+        ?? $user->teams()->orderBy('name')->first();
+
+    return $team === null
+        ? redirect()->route('teams.index')->with('status', 'Create a team first. Team pulse shows how a team is doing.')
+        : redirect()->route('teams.pulse', $team);
+})->middleware('auth')->name('pulse');
+
+Route::livewire('/teams/{team}/pulse', 'teams.pulse')
+    ->middleware('auth')
+    ->whereNumber('team')
+    ->name('teams.pulse');
+
 Route::livewire('/teams/{team}', 'teams.show')
     ->middleware('auth')
     ->name('teams.show');

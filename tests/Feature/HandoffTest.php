@@ -25,7 +25,7 @@ class HandoffTest extends TestCase
         $outside = $this->createTask($personal, 'Personal errand', ['assignee_id' => $sara->id]);
 
         Livewire::actingAs($sara)
-            ->test('teams.show', ['team' => $team->id])
+            ->test('teams.pulse', ['team' => $team->id])
             ->set('awayUntil', today()->addDays(7)->toDateString())
             ->set('awayBackupId', (string) $owner->id)
             ->call('handOff')
@@ -44,7 +44,7 @@ class HandoffTest extends TestCase
         $this->assertSame('Sara Khan is away until '.today()->addDays(7)->format('M j').'. Olivia Owner is covering their work.', TeamPulse::capacityWarning($sara));
 
         Livewire::actingAs($sara)
-            ->test('teams.show', ['team' => $team->id])
+            ->test('teams.pulse', ['team' => $team->id])
             ->call('comeBack')
             ->assertSee('Welcome back.');
 
@@ -58,14 +58,14 @@ class HandoffTest extends TestCase
         $stranger = User::factory()->create();
 
         Livewire::actingAs($sara)
-            ->test('teams.show', ['team' => $team->id])
+            ->test('teams.pulse', ['team' => $team->id])
             ->set('awayUntil', today()->subDay()->toDateString())
             ->set('awayBackupId', (string) $stranger->id)
             ->call('handOff')
             ->assertHasErrors(['awayUntil', 'awayBackupId']);
 
         Livewire::actingAs($sara)
-            ->test('teams.show', ['team' => $team->id])
+            ->test('teams.pulse', ['team' => $team->id])
             ->set('awayUntil', today()->addDay()->toDateString())
             ->set('awayBackupId', (string) $sara->id)
             ->call('handOff')
@@ -82,7 +82,7 @@ class HandoffTest extends TestCase
         $task = $this->createTask($project, 'Write the pricing copy', ['assignee_id' => $sara->id]);
 
         Livewire::actingAs($sara)
-            ->test('teams.show', ['team' => $team->id])
+            ->test('teams.pulse', ['team' => $team->id])
             ->set('awayUntil', today()->addDays(3)->toDateString())
             ->set('awayBackupId', (string) $viewer->id)
             ->call('handOff')

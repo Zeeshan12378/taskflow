@@ -20,6 +20,7 @@ new #[Layout('layouts.app')] #[Title('Teams · Orbitasks')] class extends Compon
     public function mount(): void
     {
         $this->authorize('viewAny', Team::class);
+        $this->statusMessage = session('status');
     }
 
     #[Computed]
@@ -59,6 +60,9 @@ new #[Layout('layouts.app')] #[Title('Teams · Orbitasks')] class extends Compon
 ?>
 
 <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+    @if ($statusMessage)
+        <p role="status" class="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">{{ $statusMessage }}</p>
+    @endif
     <div class="grid gap-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,.65fr)]">
         <section>
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">Collaboration</p>
