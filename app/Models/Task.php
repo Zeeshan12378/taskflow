@@ -119,46 +119,55 @@ class Task extends Model
         ];
     }
 
+    /** @return BelongsTo<Project, $this> */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /** @return BelongsTo<ProjectStatus, $this> */
     public function status(): BelongsTo
     {
         return $this->belongsTo(ProjectStatus::class, 'project_status_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assignee_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewer_id');
     }
 
+    /** @return BelongsTo<Cycle, $this> */
     public function cycle(): BelongsTo
     {
         return $this->belongsTo(Cycle::class);
     }
 
+    /** @return BelongsToMany<ProjectLabel, $this> */
     public function labels(): BelongsToMany
     {
         return $this->belongsToMany(ProjectLabel::class)->withTimestamps()->orderBy('name');
     }
 
+    /** @return HasMany<TaskComment, $this> */
     public function comments(): HasMany
     {
         return $this->hasMany(TaskComment::class);
     }
 
+    /** @return HasMany<TaskActivity, $this> */
     public function activities(): HasMany
     {
         return $this->hasMany(TaskActivity::class);

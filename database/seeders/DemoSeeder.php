@@ -65,7 +65,7 @@ class DemoSeeder extends Seeder
      * Project, title, type, priority, points, assignee, sprint, column,
      * days since it reached that column, due in days.
      *
-     * @var array<int, array{string, string, string, string, int, string, ?int, string, float, ?int}>
+     * @var array<int, array{string, string, string, string, int, string, ?int, string, int|float, ?int}>
      */
     private const TASKS = [
         ['Website Redesign', 'Audit the current site and page speed', 'task', 'high', 3, 'sara', 1, 'Complete', 32, -31],
@@ -105,7 +105,7 @@ class DemoSeeder extends Seeder
     /**
      * Task title, author, days ago, text.
      *
-     * @var array<int, array{string, string, float, string}>
+     * @var array<int, array{string, string, int|float, string}>
      */
     private const COMMENTS = [
         ['Build the new homepage hero', 'sara', 18, 'The shorter headline tested much better. Let us go with that one.'],

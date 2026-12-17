@@ -14,11 +14,13 @@ class Team extends Model
 
     protected $fillable = ['owner_id', 'name', 'description'];
 
+    /** @return BelongsTo<User, $this> */
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'team_members')
@@ -26,11 +28,13 @@ class Team extends Model
             ->withTimestamps();
     }
 
+    /** @return HasMany<Project, $this> */
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class);
     }
 
+    /** @return HasMany<Cycle, $this> */
     public function cycles(): HasMany
     {
         return $this->hasMany(Cycle::class)->orderByDesc('start_date');
