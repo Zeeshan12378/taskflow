@@ -140,33 +140,33 @@ new class extends Component
 
 <div class="space-y-3">
         @if ($canCreate)
-            <section class="space-y-3 rounded-lg border border-slate-200 p-4 dark:border-slate-700" aria-label="Create weekly task schedule">
+            <section class="space-y-3 rounded-lg border border-slate-200 p-4" aria-label="Create weekly task schedule">
                 <div>
-                    <h2 class="text-sm font-medium text-slate-900 dark:text-slate-200">Create a weekly task schedule</h2>
-                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">The first task is created on the next selected weekday and gets that date as its due date. Schedules repeat until paused or deleted.</p>
+                    <h2 class="text-sm font-medium text-slate-900">Create a weekly task schedule</h2>
+                    <p class="mt-1 text-xs text-slate-500">The first task is created on the next selected weekday and gets that date as its due date. Schedules repeat until paused or deleted.</p>
                 </div>
                 <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.7fr)_auto]">
                     <div>
                         <label for="recurringTemplateId" class="sr-only">Template for recurring tasks</label>
-                        <select id="recurringTemplateId" wire:model="recurringTemplateId" @error('recurringTemplateId') aria-describedby="recurring-template-error" aria-invalid="true" @enderror class="block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                        <select id="recurringTemplateId" wire:model="recurringTemplateId" @error('recurringTemplateId') aria-describedby="recurring-template-error" aria-invalid="true" @enderror class="block min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-soft outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10">
                             <option value="">Choose a saved template</option>
                             @foreach ($this->taskTemplates as $template)
                                 <option value="{{ $template->id }}">{{ $template->name }}</option>
                             @endforeach
                         </select>
-                        @error('recurringTemplateId') <p id="recurring-template-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+                        @error('recurringTemplateId') <p id="recurring-template-error" class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="recurringWeekday" class="sr-only">Weekly weekday</label>
-                        <select id="recurringWeekday" wire:model="recurringWeekday" @error('recurringWeekday') aria-describedby="recurring-weekday-error" aria-invalid="true" @enderror class="block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                        <select id="recurringWeekday" wire:model="recurringWeekday" @error('recurringWeekday') aria-describedby="recurring-weekday-error" aria-invalid="true" @enderror class="block min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-soft outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10">
                             <option value="">Choose a weekday</option>
                             @foreach (['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as $weekday => $weekdayName)
                                 <option value="{{ $weekday }}">{{ $weekdayName }}</option>
                             @endforeach
                         </select>
-                        @error('recurringWeekday') <p id="recurring-weekday-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+                        @error('recurringWeekday') <p id="recurring-weekday-error" class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                     </div>
-                    <button type="button" wire:click="saveRecurringTaskSchedule" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">Create schedule</button>
+                    <button type="button" wire:click="saveRecurringTaskSchedule" class="inline-flex min-h-11 items-center justify-center rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">Create schedule</button>
                 </div>
             </section>
         @endif
@@ -174,14 +174,14 @@ new class extends Component
         @if ($this->recurringTaskSchedules->isNotEmpty())
             <ul class="space-y-2" aria-label="Weekly task schedules">
                 @foreach ($this->recurringTaskSchedules as $schedule)
-                    <li wire:key="recurring-task-schedule-{{ $schedule->id }}" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3 dark:border-slate-700">
+                    <li wire:key="recurring-task-schedule-{{ $schedule->id }}" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3">
                         <div>
-                            <p class="text-sm font-medium text-slate-900 dark:text-slate-100">{{ $schedule->template_name }} · Every {{ $schedule->next_run_on->format('l') }}</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">{{ $schedule->is_active ? 'Next task: '.$schedule->next_run_on->format('M j, Y') : 'Paused' }}</p>
+                            <p class="text-sm font-medium text-slate-900">{{ $schedule->template_name }} · Every {{ $schedule->next_run_on->format('l') }}</p>
+                            <p class="text-xs text-slate-500">{{ $schedule->is_active ? 'Next task: '.$schedule->next_run_on->format('M j, Y') : 'Paused' }}</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" wire:click="toggleRecurringTaskSchedule({{ $schedule->id }})" class="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">{{ $schedule->is_active ? 'Pause' : 'Resume' }}</button>
-                            <button type="button" wire:click="deleteRecurringTaskSchedule({{ $schedule->id }})" wire:confirm="Delete this weekly task schedule?" class="rounded-md px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:text-red-400 dark:hover:bg-red-950">Delete</button>
+                            <button type="button" wire:click="toggleRecurringTaskSchedule({{ $schedule->id }})" class="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">{{ $schedule->is_active ? 'Pause' : 'Resume' }}</button>
+                            <button type="button" wire:click="deleteRecurringTaskSchedule({{ $schedule->id }})" wire:confirm="Delete this weekly task schedule?" class="rounded-md px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600">Delete</button>
                         </div>
                     </li>
                 @endforeach
@@ -189,6 +189,6 @@ new class extends Component
         @endif
 
     @if ($scheduleMessage !== '')
-        <p role="status" class="text-sm font-medium text-emerald-700 dark:text-emerald-400">{{ $scheduleMessage }}</p>
+        <p role="status" class="text-sm font-medium text-emerald-700">{{ $scheduleMessage }}</p>
     @endif
 </div>

@@ -305,12 +305,12 @@ new #[Layout('layouts.app')] #[Title('Project · Orbitask')] class extends Compo
     <x-projects.tabs :project="$this->project" active="overview" />
 
     @if (session()->has('status'))
-        <p role="status" class="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">{{ session('status') }}</p>
+        <p role="status" class="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('status') }}</p>
     @endif
 
     <section class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="min-w-0"><div class="flex flex-wrap items-center gap-3"><h1 class="truncate text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">{{ $this->project->name }}</h1><span @class(['inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium capitalize', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300' => $this->project->status === 'active', 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' => $this->project->status === 'archived'])>{{ $this->project->status }}</span></div><p class="mt-2 max-w-3xl truncate text-sm text-slate-500 dark:text-slate-400">{{ \App\Support\RichText::plainText($this->project->description) ?: 'Project health and delivery overview.' }}</p></div>
-        <a href="{{ route('projects.board', $this->project) }}" wire:navigate class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">Open board</a>
+        <div class="min-w-0"><div class="flex flex-wrap items-center gap-3"><h1 class="truncate text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ $this->project->name }}</h1><span @class(['inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium capitalize', 'bg-emerald-50 text-emerald-700' => $this->project->status === 'active', 'bg-slate-100 text-slate-600' => $this->project->status === 'archived'])>{{ $this->project->status }}</span></div><p class="mt-2 max-w-3xl truncate text-sm text-slate-500">{{ \App\Support\RichText::plainText($this->project->description) ?: 'Project health and delivery overview.' }}</p></div>
+        <a href="{{ route('projects.board', $this->project) }}" wire:navigate class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">Open board</a>
     </section>
 
     @php
@@ -333,220 +333,220 @@ new #[Layout('layouts.app')] #[Title('Project · Orbitask')] class extends Compo
     <section class="mt-6" aria-label="Project summary">
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ([
-                ['Completed', $this->summaryMetrics['completed'], 'in the last 7 days', 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', '✓'],
-                ['Updated', $this->summaryMetrics['updated'], 'in the last 7 days', 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300', '↻'],
-                ['Created', $this->summaryMetrics['created'], 'in the last 7 days', 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300', '+'],
-                ['Due soon', $this->summaryMetrics['dueSoon'], 'in the next 7 days', 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', '◷'],
+                ['Completed', $this->summaryMetrics['completed'], 'in the last 7 days', 'bg-emerald-100 text-emerald-700', '✓'],
+                ['Updated', $this->summaryMetrics['updated'], 'in the last 7 days', 'bg-indigo-100 text-indigo-700', '↻'],
+                ['Created', $this->summaryMetrics['created'], 'in the last 7 days', 'bg-slate-100 text-slate-700', '+'],
+                ['Due soon', $this->summaryMetrics['dueSoon'], 'in the next 7 days', 'bg-amber-100 text-amber-700', '◷'],
             ] as [$label, $value, $hint, $iconStyle, $icon])
-                <article class="flex min-h-20 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <article class="flex min-h-20 items-center gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-3 shadow-soft">
                     <span aria-hidden="true" @class(['flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg font-bold', $iconStyle])>{{ $icon }}</span>
                     <div class="min-w-0">
-                        <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ $value }} {{ $label }}</p>
-                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ $hint }}</p>
+                        <p class="text-sm font-semibold text-slate-900">{{ $value }} {{ $label }}</p>
+                        <p class="mt-0.5 text-xs text-slate-500">{{ $hint }}</p>
                     </div>
                 </article>
             @endforeach
         </div>
 
         <div class="mt-4 grid gap-4 xl:grid-cols-2">
-            <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+            <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
                 <div>
-                    <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Status overview</h2>
-                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">A snapshot of work across this project.</p>
+                    <h2 class="text-sm font-semibold text-slate-900">Status overview</h2>
+                    <p class="mt-1 text-xs text-slate-500">A snapshot of work across this project.</p>
                 </div>
                 <div class="mt-4 flex min-h-44 items-center gap-5">
                     <div class="relative flex h-36 w-36 shrink-0 items-center justify-center rounded-full" style="background: {{ $statusChartBackground }}">
-                        <div class="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-white text-center dark:bg-slate-900">
-                            <span class="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{{ $summaryTotal }}</span>
-                            <span class="text-[10px] text-slate-500 dark:text-slate-400">total tasks</span>
+                        <div class="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-white text-center">
+                            <span class="text-2xl font-bold tabular-nums text-slate-900">{{ $summaryTotal }}</span>
+                            <span class="text-[10px] text-slate-500">total tasks</span>
                         </div>
                     </div>
                     <ul class="max-h-40 min-w-0 flex-1 space-y-2 overflow-y-auto pr-1">
                         @forelse ($this->summaryStatuses as $summaryStatus)
                             <li wire:key="overview-status-{{ $loop->index }}" class="flex items-center justify-between gap-3 text-xs">
-                                <span class="flex min-w-0 items-center gap-2 text-slate-700 dark:text-slate-300"><span class="h-2.5 w-2.5 shrink-0 rounded-sm" style="background-color: {{ $summaryStatus['color'] }}"></span><span class="truncate">{{ $summaryStatus['name'] }}</span></span>
-                                <span class="shrink-0 tabular-nums text-slate-500 dark:text-slate-400">{{ $summaryStatus['count'] }}</span>
+                                <span class="flex min-w-0 items-center gap-2 text-slate-700"><span class="h-2.5 w-2.5 shrink-0 rounded-sm" style="background-color: {{ $summaryStatus['color'] }}"></span><span class="truncate">{{ $summaryStatus['name'] }}</span></span>
+                                <span class="shrink-0 tabular-nums text-slate-500">{{ $summaryStatus['count'] }}</span>
                             </li>
                         @empty
-                            <li class="text-xs text-slate-500 dark:text-slate-400">No workflow columns configured.</li>
+                            <li class="text-xs text-slate-500">No workflow columns configured.</li>
                         @endforelse
                     </ul>
                 </div>
             </article>
 
-            <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+            <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
                 <div class="flex items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Recent activity</h2>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">The latest updates across this project.</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Recent activity</h2>
+                        <p class="mt-1 text-xs text-slate-500">The latest updates across this project.</p>
                     </div>
-                    <span class="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">Latest 8</span>
+                    <span class="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600">Latest 8</span>
                 </div>
                 <ol class="mt-3 max-h-44 space-y-3 overflow-y-auto pr-1">
                     @forelse ($this->recentActivity as $activity)
-                        <li wire:key="overview-activity-{{ $activity->id }}" class="border-l-2 border-indigo-200 pl-3 dark:border-indigo-900">
-                            <p class="line-clamp-2 text-xs leading-5 text-slate-700 dark:text-slate-300"><span class="font-semibold text-slate-900 dark:text-white">{{ $activity->actor?->name ?? 'A teammate' }}</span> {{ $activity->summary() }} <span class="text-slate-500">on {{ $activity->task?->title ?? 'a task' }}</span></p>
+                        <li wire:key="overview-activity-{{ $activity->id }}" class="border-l-2 border-indigo-200 pl-3">
+                            <p class="line-clamp-2 text-xs leading-5 text-slate-700"><span class="font-semibold text-slate-900">{{ $activity->actor?->name ?? 'A teammate' }}</span> {{ $activity->summary() }} <span class="text-slate-500">on {{ $activity->task?->title ?? 'a task' }}</span></p>
                             <time class="mt-0.5 block text-[10px] text-slate-400">{{ $activity->created_at->diffForHumans() }}</time>
                         </li>
                     @empty
-                        <li class="py-5 text-center text-xs text-slate-500 dark:text-slate-400">Project activity will appear here as work progresses.</li>
+                        <li class="py-5 text-center text-xs text-slate-500">Project activity will appear here as work progresses.</li>
                     @endforelse
                 </ol>
             </article>
 
-            <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
-                <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Priority breakdown</h2>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">See how work is prioritized.</p>
+            <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
+                <h2 class="text-sm font-semibold text-slate-900">Priority breakdown</h2>
+                <p class="mt-1 text-xs text-slate-500">See how work is prioritized.</p>
                 <ul class="mt-4 space-y-3">
                     @foreach ($this->summaryPriorities as $priority)
                         <li wire:key="overview-priority-{{ $priority['name'] }}" class="grid grid-cols-[4.5rem_minmax(0,1fr)_2rem] items-center gap-3 text-xs">
-                            <span class="text-slate-600 dark:text-slate-400">{{ $priority['name'] }}</span>
-                            <span class="h-3 overflow-hidden rounded-sm bg-slate-100 dark:bg-slate-800"><span class="{{ $priority['color'] }} block h-full rounded-sm" style="width: {{ $priority['percentage'] }}%"></span></span>
-                            <span class="text-right tabular-nums text-slate-500 dark:text-slate-400">{{ $priority['count'] }}</span>
+                            <span class="text-slate-600">{{ $priority['name'] }}</span>
+                            <span class="h-3 overflow-hidden rounded-sm bg-slate-100"><span class="{{ $priority['color'] }} block h-full rounded-sm" style="width: {{ $priority['percentage'] }}%"></span></span>
+                            <span class="text-right tabular-nums text-slate-500">{{ $priority['count'] }}</span>
                         </li>
                     @endforeach
                 </ul>
                 <p class="mt-3 text-right text-[10px] text-slate-400">Scale is relative to the most common priority.</p>
             </article>
 
-            <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
-                <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Types of work</h2>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Distribution of tasks by type.</p>
+            <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
+                <h2 class="text-sm font-semibold text-slate-900">Types of work</h2>
+                <p class="mt-1 text-xs text-slate-500">Distribution of tasks by type.</p>
                 <ul class="mt-4 space-y-3">
                     @foreach ($this->summaryTypes as $type)
                         <li wire:key="overview-type-{{ $type['name'] }}" class="grid grid-cols-[4.5rem_minmax(0,1fr)_2rem] items-center gap-3 text-xs">
-                            <span class="text-slate-600 dark:text-slate-400">{{ $type['name'] }}</span>
-                            <span class="h-3 overflow-hidden rounded-sm bg-slate-100 dark:bg-slate-800"><span class="block h-full rounded-sm bg-indigo-500" style="width: {{ $type['percentage'] }}%"></span></span>
-                            <span class="text-right tabular-nums text-slate-500 dark:text-slate-400">{{ $type['count'] }}</span>
+                            <span class="text-slate-600">{{ $type['name'] }}</span>
+                            <span class="h-3 overflow-hidden rounded-sm bg-slate-100"><span class="block h-full rounded-sm bg-indigo-500" style="width: {{ $type['percentage'] }}%"></span></span>
+                            <span class="text-right tabular-nums text-slate-500">{{ $type['count'] }}</span>
                         </li>
                     @endforeach
                 </ul>
             </article>
 
-            <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+            <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Team workload</h2>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Open tasks assigned to each person.</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Team workload</h2>
+                        <p class="mt-1 text-xs text-slate-500">Open tasks assigned to each person.</p>
                     </div>
-                    <span class="shrink-0 text-xs tabular-nums text-slate-500 dark:text-slate-400">{{ $this->summaryMetrics['unassigned'] }} unassigned</span>
+                    <span class="shrink-0 text-xs tabular-nums text-slate-500">{{ $this->summaryMetrics['unassigned'] }} unassigned</span>
                 </div>
                 <ul class="mt-4 space-y-3">
                     @forelse ($this->summaryWorkload as $assigneeWorkload)
                         <li wire:key="overview-workload-{{ $assigneeWorkload->assignee_id }}" class="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_2rem] items-center gap-3 text-xs">
-                            <span class="truncate text-slate-600 dark:text-slate-400">{{ $assigneeWorkload->assignee?->name ?? 'Unknown assignee' }}</span>
-                            <span class="h-3 overflow-hidden rounded-sm bg-slate-100 dark:bg-slate-800"><span class="block h-full rounded-sm bg-slate-400" style="width: {{ $largestWorkload === 0 ? 0 : (int) round($assigneeWorkload->aggregate / $largestWorkload * 100) }}%"></span></span>
-                            <span class="text-right tabular-nums text-slate-500 dark:text-slate-400">{{ $assigneeWorkload->aggregate }}</span>
+                            <span class="truncate text-slate-600">{{ $assigneeWorkload->assignee?->name ?? 'Unknown assignee' }}</span>
+                            <span class="h-3 overflow-hidden rounded-sm bg-slate-100"><span class="block h-full rounded-sm bg-slate-400" style="width: {{ $largestWorkload === 0 ? 0 : (int) round($assigneeWorkload->aggregate / $largestWorkload * 100) }}%"></span></span>
+                            <span class="text-right tabular-nums text-slate-500">{{ $assigneeWorkload->aggregate }}</span>
                         </li>
                     @empty
-                        <li class="py-4 text-center text-xs text-slate-500 dark:text-slate-400">No open tasks are assigned yet.</li>
+                        <li class="py-4 text-center text-xs text-slate-500">No open tasks are assigned yet.</li>
                     @endforelse
                 </ul>
             </article>
 
-            <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+            <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Story point progress</h2>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Estimated effort in completed workflow columns.</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Story point progress</h2>
+                        <p class="mt-1 text-xs text-slate-500">Estimated effort in completed workflow columns.</p>
                     </div>
-                    <span class="shrink-0 text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-300">{{ $this->summaryEstimateProgress['percentage'] }}%</span>
+                    <span class="shrink-0 text-xs font-semibold tabular-nums text-slate-700">{{ $this->summaryEstimateProgress['percentage'] }}%</span>
                 </div>
-                <div class="mt-5 h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <div class="mt-5 h-3 overflow-hidden rounded-full bg-slate-100">
                     <div class="h-full rounded-full bg-emerald-500 transition-all" style="width: {{ $this->summaryEstimateProgress['percentage'] }}%"></div>
                 </div>
-                <div class="mt-3 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+                <div class="mt-3 flex items-center justify-between gap-3 text-xs text-slate-500">
                     <span>{{ $this->summaryEstimateProgress['completed'] }} completed points</span>
                     <span>{{ $this->summaryEstimateProgress['remaining'] }} remaining of {{ $this->summaryEstimateProgress['total'] }}</span>
                 </div>
                 @if ($this->summaryEstimateProgress['total'] === 0)
-                    <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">Add story point estimates to tasks to track effort progress.</p>
+                    <p class="mt-3 text-xs text-slate-500">Add story point estimates to tasks to track effort progress.</p>
                 @endif
             </article>
         </div>
     </section>
 
-    <section class="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-labelledby="project-sprints-heading">
+    <section class="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-soft" aria-labelledby="project-sprints-heading">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-                <h2 id="project-sprints-heading" class="text-lg font-semibold text-slate-900 dark:text-white">Project sprints</h2>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Plan and review sprints owned by this project, independently of team sprints.</p>
+                <h2 id="project-sprints-heading" class="text-lg font-semibold text-slate-900">Project sprints</h2>
+                <p class="mt-1 text-sm text-slate-500">Plan and review sprints owned by this project, independently of team sprints.</p>
             </div>
-            <div class="shrink-0 rounded-lg bg-indigo-50 px-3 py-2 text-sm dark:bg-indigo-500/10">
-                <span class="font-semibold text-indigo-700 dark:text-indigo-300">{{ $this->cycleVelocity['average'] }}</span>
-                <span class="text-indigo-700 dark:text-indigo-300"> average delivered points</span>
-                <span class="text-xs text-indigo-600 dark:text-indigo-400"> · {{ $this->cycleVelocity['count'] }} completed</span>
+            <div class="shrink-0 rounded-lg bg-indigo-50 px-3 py-2 text-sm">
+                <span class="font-semibold text-indigo-700">{{ $this->cycleVelocity['average'] }}</span>
+                <span class="text-indigo-700"> average delivered points</span>
+                <span class="text-xs text-indigo-600"> · {{ $this->cycleVelocity['count'] }} completed</span>
             </div>
         </div>
 
         @if ($cycleStatusMessage)
-            <p role="status" @class(['mt-4 rounded-lg border px-3 py-2 text-sm', 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300' => $cycleStatusType === 'success', 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300' => $cycleStatusType === 'error'])>{{ $cycleStatusMessage }}</p>
+            <p role="status" @class(['mt-4 rounded-lg border px-3 py-2 text-sm', 'border-emerald-200 bg-emerald-50 text-emerald-800' => $cycleStatusType === 'success', 'border-red-200 bg-red-50 text-red-800' => $cycleStatusType === 'error'])>{{ $cycleStatusMessage }}</p>
         @endif
 
         @can('update', $this->project)
-            <form wire:submit="createCycle" class="mt-5 grid gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-5 dark:bg-slate-950">
+            <form wire:submit="createCycle" class="mt-5 grid gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-5">
                 <div>
-                    <label for="project-cycle-name" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Sprint name</label>
-                    <input id="project-cycle-name" wire:model="cycleName" maxlength="120" required placeholder="Sprint 1" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                    @error('cycleName') <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+                    <label for="project-cycle-name" class="block text-xs font-medium text-slate-700">Sprint name</label>
+                    <input id="project-cycle-name" wire:model="cycleName" maxlength="120" required placeholder="Sprint 1" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                    @error('cycleName') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="project-cycle-goal" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Sprint goal <span class="font-normal text-slate-500">(required to start)</span></label>
-                    <input id="project-cycle-goal" wire:model="cycleGoal" maxlength="500" placeholder="What outcome will this sprint deliver?" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                    @error('cycleGoal') <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+                    <label for="project-cycle-goal" class="block text-xs font-medium text-slate-700">Sprint goal <span class="font-normal text-slate-500">(required to start)</span></label>
+                    <input id="project-cycle-goal" wire:model="cycleGoal" maxlength="500" placeholder="What outcome will this sprint deliver?" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                    @error('cycleGoal') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="project-cycle-start" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Starts</label>
-                    <input id="project-cycle-start" type="date" wire:model="cycleStartDate" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                    @error('cycleStartDate') <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+                    <label for="project-cycle-start" class="block text-xs font-medium text-slate-700">Starts</label>
+                    <input id="project-cycle-start" type="date" wire:model="cycleStartDate" required class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                    @error('cycleStartDate') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="project-cycle-end" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Ends</label>
-                    <input id="project-cycle-end" type="date" wire:model="cycleEndDate" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                    @error('cycleEndDate') <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+                    <label for="project-cycle-end" class="block text-xs font-medium text-slate-700">Ends</label>
+                    <input id="project-cycle-end" type="date" wire:model="cycleEndDate" required class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                    @error('cycleEndDate') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div class="flex items-end">
-                    <button type="submit" wire:loading.attr="disabled" wire:target="createCycle" class="min-h-10 w-full rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"><span wire:loading.remove wire:target="createCycle">Plan sprint</span><span wire:loading wire:target="createCycle">Planning...</span></button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="createCycle" class="min-h-10 w-full rounded-full bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"><span wire:loading.remove wire:target="createCycle">Plan sprint</span><span wire:loading wire:target="createCycle">Planning...</span></button>
                 </div>
             </form>
         @endif
 
         @if ($this->cycles->isNotEmpty())
-            <ul class="mt-5 divide-y divide-slate-100 dark:divide-slate-800">
+            <ul class="mt-5 divide-y divide-slate-100">
                 @foreach ($this->cycles as $cycle)
                     <li wire:key="project-cycle-{{ $cycle->id }}" class="space-y-3 py-4">
                         @php($completion = $cycle->tasks_count > 0 ? (int) round($cycle->completed_tasks_count / $cycle->tasks_count * 100) : 0)
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ $cycle->name }}</p>
-                                    <span @class(['rounded-full px-2.5 py-1 text-xs font-semibold capitalize', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300' => $cycle->status === 'active', 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300' => $cycle->status === 'planned', 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' => $cycle->status === 'completed'])>{{ $cycle->status === 'planned' ? ($cycle->start_date->isFuture() ? 'upcoming' : 'planned') : ($cycle->status === 'active' ? 'active' : 'completed') }}</span>
+                                    <p class="text-sm font-semibold text-slate-900">{{ $cycle->name }}</p>
+                                    <span @class(['rounded-full px-2.5 py-1 text-xs font-semibold capitalize', 'bg-emerald-50 text-emerald-700' => $cycle->status === 'active', 'bg-indigo-50 text-indigo-700' => $cycle->status === 'planned', 'bg-slate-100 text-slate-600' => $cycle->status === 'completed'])>{{ $cycle->status === 'planned' ? ($cycle->start_date->isFuture() ? 'upcoming' : 'planned') : ($cycle->status === 'active' ? 'active' : 'completed') }}</span>
                                 </div>
-                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ $cycle->start_date->format('M j, Y') }} – {{ $cycle->end_date->format('M j, Y') }} · {{ $cycle->tasks_count }} {{ Str::plural('task', $cycle->tasks_count) }} · {{ $cycle->completed_tasks_count }} complete · {{ $cycle->open_tasks_count }} open</p>
+                                <p class="mt-1 text-xs text-slate-500">{{ $cycle->start_date->format('M j, Y') }} – {{ $cycle->end_date->format('M j, Y') }} · {{ $cycle->tasks_count }} {{ Str::plural('task', $cycle->tasks_count) }} · {{ $cycle->completed_tasks_count }} complete · {{ $cycle->open_tasks_count }} open</p>
                                 @if ($cycle->goal)
-                                    <p class="mt-2 text-sm text-slate-700 dark:text-slate-300"><span class="font-medium">Goal:</span> {{ $cycle->goal }}</p>
+                                    <p class="mt-2 text-sm text-slate-700"><span class="font-medium">Goal:</span> {{ $cycle->goal }}</p>
                                 @elseif ($cycle->status === 'planned')
-                                    <p class="mt-2 text-xs text-amber-700 dark:text-amber-300">Set a sprint goal before starting.</p>
+                                    <p class="mt-2 text-xs text-amber-700">Set a sprint goal before starting.</p>
                                 @endif
-                                <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label="{{ $cycle->name }} task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $completion }}"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width: {{ $completion }}%"></div></div>
-                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ $completion }}% complete · {{ $cycle->tasks_sum_story_points ?? 0 }} planned points · {{ $cycle->completed_story_points ?? 0 }} completed points</p>
+                                <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="{{ $cycle->name }} task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $completion }}"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width: {{ $completion }}%"></div></div>
+                                <p class="mt-1 text-xs text-slate-500">{{ $completion }}% complete · {{ $cycle->tasks_sum_story_points ?? 0 }} planned points · {{ $cycle->completed_story_points ?? 0 }} completed points</p>
                             </div>
 
                             @can('update', $this->project)
                                 <div class="flex flex-wrap items-center gap-2">
                                     @if ($cycle->status === 'planned')
-                                        <input aria-label="Goal for {{ $cycle->name }}" wire:model="cycleGoals.{{ $cycle->id }}" maxlength="500" placeholder="Sprint goal" @error('cycleGoals.'.$cycle->id) aria-invalid="true" @enderror class="min-h-9 min-w-48 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
-                                        <button type="button" wire:click="startCycle({{ $cycle->id }})" class="min-h-9 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700">Start sprint</button>
-                                        @error('cycleGoals.'.$cycle->id) <p class="w-full text-xs text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+                                        <input aria-label="Goal for {{ $cycle->name }}" wire:model="cycleGoals.{{ $cycle->id }}" maxlength="500" placeholder="Sprint goal" @error('cycleGoals.'.$cycle->id) aria-invalid="true" @enderror class="min-h-9 min-w-48 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
+                                        <button type="button" wire:click="startCycle({{ $cycle->id }})" class="min-h-9 rounded-full bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700">Start sprint</button>
+                                        @error('cycleGoals.'.$cycle->id) <p class="w-full text-xs text-red-600">{{ $message }}</p> @enderror
                                     @elseif ($cycle->status === 'active')
-                                        <select aria-label="Move open tasks from {{ $cycle->name }} to" wire:model="rolloverTargets.{{ $cycle->id }}" class="min-h-9 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                                        <select aria-label="Move open tasks from {{ $cycle->name }} to" wire:model="rolloverTargets.{{ $cycle->id }}" class="min-h-9 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
                                             <option value="backlog">Backlog</option>
                                             @foreach ($this->cycles->where('status', 'planned')->where('end_date', '>=', today()) as $nextCycle)
                                                 @if ($nextCycle->id !== $cycle->id)<option value="{{ $nextCycle->id }}">{{ $nextCycle->name }}</option>@endif
                                             @endforeach
                                         </select>
-                                        <button type="button" wire:click="completeCycle({{ $cycle->id }})" wire:confirm="Complete {{ $cycle->name }} and move its open tasks to the selected destination?" class="min-h-9 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Complete sprint</button>
-                                        @error('rolloverTargets.'.$cycle->id) <p class="w-full text-xs text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+                                        <button type="button" wire:click="completeCycle({{ $cycle->id }})" wire:confirm="Complete {{ $cycle->name }} and move its open tasks to the selected destination?" class="min-h-9 rounded-full border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Complete sprint</button>
+                                        @error('rolloverTargets.'.$cycle->id) <p class="w-full text-xs text-red-600">{{ $message }}</p> @enderror
                                     @endif
                                 </div>
                             @endcan
@@ -554,21 +554,21 @@ new #[Layout('layouts.app')] #[Title('Project · Orbitask')] class extends Compo
 
                         @if ($cycle->status === 'completed' && $cycle->snapshots->isNotEmpty())
                             @php($finalSnapshot = $cycle->snapshots->firstWhere('snapshot_type', 'completion') ?? $cycle->snapshots->last())
-                            <details class="rounded-lg border border-slate-200 dark:border-slate-700">
-                                <summary class="cursor-pointer px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200">Sprint report · {{ $finalSnapshot->completed_story_points }} points delivered</summary>
-                                <div class="overflow-x-auto border-t border-slate-200 dark:border-slate-700">
+                            <details class="rounded-lg border border-slate-200">
+                                <summary class="cursor-pointer px-3 py-2 text-sm font-semibold text-slate-700">Sprint report · {{ $finalSnapshot->completed_story_points }} points delivered</summary>
+                                <div class="overflow-x-auto border-t border-slate-200">
                                     <table class="w-full min-w-[38rem] text-left text-xs">
-                                        <thead class="bg-slate-50 text-slate-500 dark:bg-slate-950 dark:text-slate-400"><tr><th class="px-3 py-2 font-medium">Date</th><th class="px-3 py-2 font-medium">Scope (points)</th><th class="px-3 py-2 font-medium">Completed (points)</th><th class="px-3 py-2 font-medium">Remaining</th><th class="px-3 py-2 font-medium">Tasks complete</th></tr></thead>
-                                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                        <thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-2 font-medium">Date</th><th class="px-3 py-2 font-medium">Scope (points)</th><th class="px-3 py-2 font-medium">Completed (points)</th><th class="px-3 py-2 font-medium">Remaining</th><th class="px-3 py-2 font-medium">Tasks complete</th></tr></thead>
+                                        <tbody class="divide-y divide-slate-100">
                                             @php($previousSnapshot = null)
                                             @foreach ($cycle->snapshots as $snapshot)
                                                 @php($scopeChange = $previousSnapshot ? $snapshot->total_story_points - $previousSnapshot->total_story_points : null)
                                                 <tr>
-                                                    <td class="whitespace-nowrap px-3 py-2 text-slate-700 dark:text-slate-300">{{ $snapshot->snapshot_date->format('M j') }} <span class="text-slate-500">{{ $snapshot->snapshot_type === 'start' ? '· start' : ($snapshot->snapshot_type === 'completion' ? '· final' : '') }}</span></td>
-                                                    <td class="px-3 py-2 text-slate-700 dark:text-slate-300">{{ $snapshot->total_story_points }} @if ($scopeChange !== null && $scopeChange !== 0)<span class="{{ $scopeChange > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400' }}">({{ $scopeChange > 0 ? '+' : '' }}{{ $scopeChange }})</span>@endif</td>
-                                                    <td class="px-3 py-2 text-slate-700 dark:text-slate-300">{{ $snapshot->completed_story_points }}</td>
-                                                    <td class="px-3 py-2 text-slate-700 dark:text-slate-300">{{ max(0, $snapshot->total_story_points - $snapshot->completed_story_points) }}</td>
-                                                    <td class="px-3 py-2 text-slate-700 dark:text-slate-300">{{ $snapshot->completed_tasks }} / {{ $snapshot->total_tasks }}</td>
+                                                    <td class="whitespace-nowrap px-3 py-2 text-slate-700">{{ $snapshot->snapshot_date->format('M j') }} <span class="text-slate-500">{{ $snapshot->snapshot_type === 'start' ? '· start' : ($snapshot->snapshot_type === 'completion' ? '· final' : '') }}</span></td>
+                                                    <td class="px-3 py-2 text-slate-700">{{ $snapshot->total_story_points }} @if ($scopeChange !== null && $scopeChange !== 0)<span class="{{ $scopeChange > 0 ? 'text-amber-600' : 'text-emerald-600' }}">({{ $scopeChange > 0 ? '+' : '' }}{{ $scopeChange }})</span>@endif</td>
+                                                    <td class="px-3 py-2 text-slate-700">{{ $snapshot->completed_story_points }}</td>
+                                                    <td class="px-3 py-2 text-slate-700">{{ max(0, $snapshot->total_story_points - $snapshot->completed_story_points) }}</td>
+                                                    <td class="px-3 py-2 text-slate-700">{{ $snapshot->completed_tasks }} / {{ $snapshot->total_tasks }}</td>
                                                 </tr>
                                                 @php($previousSnapshot = $snapshot)
                                             @endforeach
@@ -581,19 +581,19 @@ new #[Layout('layouts.app')] #[Title('Project · Orbitask')] class extends Compo
                 @endforeach
             </ul>
         @else
-            <p class="mt-5 rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">No project sprints planned yet.</p>
+            <p class="mt-5 rounded-2xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">No project sprints planned yet.</p>
         @endif
 
         @if ($this->cycleVelocity['count'] > 0)
-            <div class="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800">
-                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Historical velocity</h3>
+            <div class="mt-5 border-t border-slate-200 pt-4">
+                <h3 class="text-sm font-semibold text-slate-900">Historical velocity</h3>
                 <ul class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($this->cycles->where('status', 'completed')->sortByDesc('completed_at')->take(6) as $completedCycle)
                         @php($completionSnapshot = $completedCycle->snapshots->firstWhere('snapshot_type', 'completion'))
                         @if ($completionSnapshot)
-                            <li wire:key="project-velocity-{{ $completedCycle->id }}" class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-sm dark:bg-slate-950">
-                                <span class="truncate text-slate-700 dark:text-slate-300">{{ $completedCycle->name }}</span>
-                                <span class="shrink-0 font-semibold tabular-nums text-slate-900 dark:text-white">{{ $completionSnapshot->completed_story_points }} pts</span>
+                            <li wire:key="project-velocity-{{ $completedCycle->id }}" class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-sm">
+                                <span class="truncate text-slate-700">{{ $completedCycle->name }}</span>
+                                <span class="shrink-0 font-semibold tabular-nums text-slate-900">{{ $completionSnapshot->completed_story_points }} pts</span>
                             </li>
                         @endif
                     @endforeach

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Orbitask · Plan, Organize, Get Things Done')</title>
+    <title>@yield('title', 'Orbitasks · Plan, Organize, Get Things Done')</title>
     <meta name="description" content="Plan projects, organize tasks, and move work forward with Orbitasks.">
     <meta property="og:title" content="Orbitasks">
     <meta property="og:description" content="Every task, in its orbit. Plan on boards, ship in cycles, and see what needs you today.">
@@ -16,10 +16,10 @@
     @livewireStyles
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+    <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-slate-50/85 backdrop-blur-xl">
         <nav x-data="{ open: false }" class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8 lg:px-10" aria-label="Main navigation">
             <div class="flex items-center gap-2 sm:gap-3">
-                <a href="{{ route('home') }}" class="inline-flex rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label="Orbitask home">
+                <a href="{{ route('home') }}" class="inline-flex rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label="Orbitasks home">
                     <x-brand-logo variant="full" class="h-auto w-36 sm:w-40" />
                 </a>
             </div>
@@ -33,10 +33,10 @@
             <div class="flex items-center gap-2">
                 <div class="hidden items-center gap-3 md:flex">
                     @auth
-                    <a href="{{ route('dashboard') }}" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Dashboard</a>
                 @else
-                    <a href="{{ route('login') }}" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Log in</a>
-                    <a href="{{ route('register') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">Get started free</a>
+                    <a href="{{ route('login') }}" class="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Log in</a>
+                    <a href="{{ route('register') }}" class="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-slate-50 transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">Get started free</a>
                     @endauth
                 </div>
 
@@ -57,7 +57,7 @@
                             <a href="{{ route('dashboard') }}" class="rounded-lg border border-slate-200 px-3 py-2.5 text-center text-sm font-semibold">Dashboard</a>
                         @else
                             <a href="{{ route('login') }}" class="rounded-lg border border-slate-200 px-3 py-2.5 text-center text-sm font-semibold">Log in</a>
-                            <a href="{{ route('register') }}" class="rounded-lg bg-indigo-600 px-3 py-2.5 text-center text-sm font-semibold text-white">Get started</a>
+                            <a href="{{ route('register') }}" class="rounded-full bg-indigo-600 px-3 py-2.5 text-center text-sm font-semibold text-white">Get started</a>
                         @endauth
                     </div>
                 </div>
@@ -69,11 +69,11 @@
         @yield('content')
     </main>
 
-    <footer class="border-t border-slate-200 bg-white">
+    <footer class="border-t border-slate-200">
         <div class="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
             <div class="flex items-center gap-3">
                 <x-brand-logo variant="icon" class="h-8 w-8" />
-                <span class="text-sm text-slate-500">Plan clearly. Make progress. © {{ date('Y') }} Orbitask.</span>
+                <span class="text-sm text-slate-500">© {{ date('Y') }} Orbitasks. Every task, in its orbit.</span>
             </div>
             <div class="flex gap-5 text-sm text-slate-500">
                 <a href="{{ route('features') }}" class="hover:text-indigo-600">Features</a>

@@ -98,34 +98,34 @@ new class extends Component
 
 <div>
         <section class="mt-6 grid gap-6 lg:grid-cols-2" aria-label="Task discussion and history">
-            <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Comments</h2>
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
+                <h2 class="text-lg font-semibold text-slate-900">Comments</h2>
                 <form wire:submit="addComment" class="mt-4">
                     <x-rich-text-editor model="commentBody" :value="$commentBody" id="commentBody" label="Add a comment" placeholder="Add context or a question..." min-height="6rem" />
-                    @error('commentBody') <p id="comment-body-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                    <div class="mt-3 flex justify-end"><button type="submit" wire:loading.attr="disabled" wire:target="addComment" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"><span wire:loading.remove wire:target="addComment">Comment</span><span wire:loading wire:target="addComment">Posting...</span></button></div>
+                    @error('commentBody') <p id="comment-body-error" class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    <div class="mt-3 flex justify-end"><button type="submit" wire:loading.attr="disabled" wire:target="addComment" class="rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"><span wire:loading.remove wire:target="addComment">Comment</span><span wire:loading wire:target="addComment">Posting...</span></button></div>
                 </form>
                 <ol class="mt-5 space-y-4">
                     @forelse ($this->comments as $comment)
-                        <li wire:key="task-comment-{{ $comment->id }}" class="border-t border-slate-100 pt-4 dark:border-slate-800">
-                            <div class="flex items-baseline justify-between gap-3"><p class="text-sm font-semibold text-slate-900 dark:text-white">{{ $comment->user?->name ?? 'Former member' }}</p><time class="shrink-0 text-xs text-slate-500 dark:text-slate-400" datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->diffForHumans() }}</time></div>
-                            <div class="rich-text-output mt-2 break-words text-sm leading-6 text-slate-700 dark:text-slate-300">{!! \App\Support\RichText::sanitize($comment->body) !!}</div>
+                        <li wire:key="task-comment-{{ $comment->id }}" class="border-t border-slate-100 pt-4">
+                            <div class="flex items-baseline justify-between gap-3"><p class="text-sm font-semibold text-slate-900">{{ $comment->user?->name ?? 'Former member' }}</p><time class="shrink-0 text-xs text-slate-500" datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->diffForHumans() }}</time></div>
+                            <div class="rich-text-output mt-2 break-words text-sm leading-6 text-slate-700">{!! \App\Support\RichText::sanitize($comment->body) !!}</div>
                         </li>
                     @empty
-                        <li class="border-t border-slate-100 pt-4 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">No comments yet.</li>
+                        <li class="border-t border-slate-100 pt-4 text-sm text-slate-500">No comments yet.</li>
                     @endforelse
                 </ol>
             </div>
 
-            <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Activity</h2>
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
+                <h2 class="text-lg font-semibold text-slate-900">Activity</h2>
                 <ol class="mt-4 space-y-4">
                     @forelse ($this->activities as $activity)
-                        <li wire:key="task-activity-{{ $activity->id }}" class="flex gap-3 border-l border-slate-200 pl-4 dark:border-slate-700">
-                            <div class="min-w-0"><p class="text-sm text-slate-700 dark:text-slate-300"><span class="font-semibold text-slate-900 dark:text-white">{{ $activity->actor?->name ?? 'System' }}</span> {{ $activity->summary() }}</p><time class="mt-1 block text-xs text-slate-500 dark:text-slate-400" datetime="{{ $activity->created_at->toIso8601String() }}">{{ $activity->created_at->diffForHumans() }}</time></div>
+                        <li wire:key="task-activity-{{ $activity->id }}" class="flex gap-3 border-l border-slate-200 pl-4">
+                            <div class="min-w-0"><p class="text-sm text-slate-700"><span class="font-semibold text-slate-900">{{ $activity->actor?->name ?? 'System' }}</span> {{ $activity->summary() }}</p><time class="mt-1 block text-xs text-slate-500" datetime="{{ $activity->created_at->toIso8601String() }}">{{ $activity->created_at->diffForHumans() }}</time></div>
                         </li>
                     @empty
-                        <li class="text-sm text-slate-500 dark:text-slate-400">No activity yet.</li>
+                        <li class="text-sm text-slate-500">No activity yet.</li>
                     @endforelse
                 </ol>
             </div>
