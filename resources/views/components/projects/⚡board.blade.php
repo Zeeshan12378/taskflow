@@ -1,6 +1,9 @@
 <?php
 
+use App\Actions\Tasks\MoveTaskToStatus;
+use App\Enums\StatusTransitionBlocker;
 use App\Models\Project;
+use App\Models\ProjectStatus;
 use App\Models\Cycle;
 use App\Models\Task;
 use App\Models\User;
@@ -260,7 +263,7 @@ new #[Layout('layouts.app')] #[Title('Project board · TaskFlow')] class extends
         unset($this->tasksByStatus, $this->visibleStatuses);
     }
 
-    public function moveTask(int $taskId, int $statusId): void
+    public function moveTask(MoveTaskToStatus $moveTaskToStatus, int $taskId, int $statusId): void
     {
         $project = Project::query()->accessibleTo(auth()->user())->findOrFail($this->projectId);
         $this->authorize('view', $project);
@@ -270,29 +273,31 @@ new #[Layout('layouts.app')] #[Title('Project board · TaskFlow')] class extends
 
         $status = $project->statuses()->findOrFail($statusId);
 
-        if ($task->project_status_id !== $status->id) {
-            if ($status->requiresReviewer() && $task->reviewer_id === null) {
-                $this->feedback('Assign a reviewer in task details before moving this task into review.', 'error');
-
-                return;
-            }
-
-            if ($status->isBlocked() && blank($task->blocked_reason)) {
-                $this->feedback('Add a blocked reason in task details before moving this task to '.$status->name.'.', 'error');
-
-                return;
-            }
-
-            DB::transaction(fn () => $task->update([
-                'project_status_id' => $status->id,
-                'blocked_reason' => $status->isBlocked() ? $task->blocked_reason : null,
-            ]));
-            $this->feedback('Task moved to '.$status->name.'.');
-            unset($this->tasksByStatus);
+        if ($task->project_status_id === $status->id) {
+            return;
         }
+
+        $blocker = $moveTaskToStatus->handle($task, $status);
+
+        if ($blocker !== null) {
+            $this->feedback($this->transitionBlockerMessage($blocker, $status), 'error');
+
+            return;
+        }
+
+        $this->feedback('Task moved to '.$status->name.'.');
+        unset($this->tasksByStatus);
     }
 
-    public function sortTask(int $taskId, int $position, int $statusId): void
+    private function transitionBlockerMessage(StatusTransitionBlocker $blocker, ProjectStatus $status): string
+    {
+        return match ($blocker) {
+            StatusTransitionBlocker::ReviewerRequired => 'Assign a reviewer in task details before moving this task into review.',
+            StatusTransitionBlocker::BlockedReasonRequired => 'Add a blocked reason in task details before moving this task to '.$status->name.'.',
+        };
+    }
+
+    public function sortTask(MoveTaskToStatus $moveTaskToStatus, int $taskId, int $position, int $statusId): void
     {
         if (! $this->canReorderTasks) {
             $this->feedback('Clear board filters before reordering tasks.', 'error');
@@ -310,23 +315,17 @@ new #[Layout('layouts.app')] #[Title('Project board · TaskFlow')] class extends
         $this->authorize('view', $project);
         $status = $project->statuses()->findOrFail($statusId);
 
-        $wasMoved = DB::transaction(function () use ($project, $status, $taskId, $position): ?bool {
+        $wasMoved = DB::transaction(function () use ($moveTaskToStatus, $project, $status, $taskId, $position): ?bool {
             $task = $project->tasks()->lockForUpdate()->findOrFail($taskId);
             $this->authorize('update', $task);
             $sourceStatusId = $task->project_status_id;
 
-            if ($sourceStatusId !== $status->id) {
-                if ($status->requiresReviewer() && $task->reviewer_id === null) {
-                    $this->feedback('Assign a reviewer in task details before moving this task into review.', 'error');
+            $blocker = $moveTaskToStatus->blocker($task, $status);
 
-                    return null;
-                }
+            if ($blocker !== null) {
+                $this->feedback($this->transitionBlockerMessage($blocker, $status), 'error');
 
-                if ($status->isBlocked() && blank($task->blocked_reason)) {
-                    $this->feedback('Add a blocked reason in task details before moving this task to '.$status->name.'.', 'error');
-
-                    return null;
-                }
+                return null;
             }
 
             $sourceTaskIds = $this->orderedTaskIds($project, $sourceStatusId);
@@ -349,9 +348,8 @@ new #[Layout('layouts.app')] #[Title('Project board · TaskFlow')] class extends
             ));
             array_splice($targetTaskIds, min($position, count($targetTaskIds)), 0, [$task->id]);
 
-            $task->project_status_id = $status->id;
+            $moveTaskToStatus->apply($task, $status);
             $task->board_position = $position;
-            $task->blocked_reason = $status->isBlocked() ? $task->blocked_reason : null;
             $task->save();
 
             $this->persistTaskOrder($project, $sourceTaskIds);

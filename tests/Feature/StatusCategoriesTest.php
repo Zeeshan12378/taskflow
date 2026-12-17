@@ -100,6 +100,40 @@ class StatusCategoriesTest extends TestCase
             ->assertHasErrors(['statusCategory']);
     }
 
+    public function test_an_empty_rich_text_blocked_reason_does_not_unlock_the_blocked_column(): void
+    {
+        $user = User::factory()->create();
+        $project = $this->createProject($user);
+        $blocked = $project->statuses()->where('name', 'Blocked')->sole();
+        $task = $this->createTask($project, $user);
+        $task->update(['blocked_reason' => '<p></p>']);
+
+        Livewire::actingAs($user)
+            ->test('projects.board', ['project' => $project->id])
+            ->call('moveTask', $task->id, $blocked->id)
+            ->assertSet('statusMessage', 'Add a blocked reason in task details before moving this task to Blocked.');
+
+        $this->assertNotSame($blocked->id, $task->fresh()->project_status_id);
+    }
+
+    public function test_moving_a_task_out_of_blocked_clears_its_blocked_reason(): void
+    {
+        $user = User::factory()->create();
+        $project = $this->createProject($user);
+        $blocked = $project->statuses()->where('name', 'Blocked')->sole();
+        $inProgress = $project->statuses()->where('name', 'In Progress')->sole();
+        $task = $this->createTask($project, $user);
+        $task->update(['project_status_id' => $blocked->id, 'blocked_reason' => '<p>Waiting on the API key</p>']);
+
+        Livewire::actingAs($user)
+            ->test('projects.board', ['project' => $project->id])
+            ->call('moveTask', $task->id, $inProgress->id)
+            ->assertSet('statusMessage', 'Task moved to In Progress.');
+
+        $this->assertSame($inProgress->id, $task->fresh()->project_status_id);
+        $this->assertNull($task->fresh()->blocked_reason);
+    }
+
     private function createProject(User $owner): Project
     {
         $project = $owner->projects()->create(['name' => 'Categories']);
