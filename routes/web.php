@@ -13,6 +13,7 @@ Route::get('/', function () {
 
 Route::view('/features', 'pages.features')->name('features');
 Route::view('/about', 'pages.about')->name('about');
+Route::view('/ai', 'pages.ai')->name('ai');
 
 Route::livewire('/login', 'auth.login')
     ->middleware('guest')

@@ -138,6 +138,11 @@
                 <span x-show="! sidebarCollapsed" x-transition.opacity class="whitespace-nowrap">Team pulse</span>
             </a>
 
+            <a href="{{ route('ai') }}" x-on:click="sidebarOpen = false" class="flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" :class="sidebarCollapsed ? 'justify-center !px-0' : ''" title="AI features (coming soon)">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4L12 3Zm6 11 .9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14Z" /></svg>
+                <span x-show="! sidebarCollapsed" x-transition.opacity class="flex items-center gap-2 whitespace-nowrap">AI features <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">Soon</span></span>
+            </a>
+
             <a href="{{ route('tasks.mine') }}" wire:navigate x-on:click="sidebarOpen = false" @if (request()->routeIs('tasks.mine')) aria-current="page" @endif @class(['flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600', 'bg-white font-semibold text-slate-900 shadow-soft [&>svg]:text-indigo-500' => request()->routeIs('tasks.mine'), 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900' => ! request()->routeIs('tasks.mine')]) :class="sidebarCollapsed ? 'justify-center !px-0' : ''" title="My Tasks">
                 <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6M4 4h16v16H4z" /></svg>
                 <span x-show="! sidebarCollapsed" x-transition.opacity class="whitespace-nowrap">My Tasks</span>
