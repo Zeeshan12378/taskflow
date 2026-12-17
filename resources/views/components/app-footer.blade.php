@@ -1,6 +1,6 @@
-<footer class="hidden border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 sm:block">
+<footer class="hidden border-t border-slate-200 bg-white sm:block">
     <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <p class="text-sm text-slate-500 dark:text-slate-400">
+        <p class="text-sm text-slate-500">
             &copy; {{ date('Y') }} Orbitask. All rights reserved.
         </p>
 
@@ -9,7 +9,7 @@
                 <a
                     href="{{ route('dashboard') }}"
                     wire:navigate
-                    class="rounded text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:text-slate-400 dark:hover:text-white dark:focus-visible:ring-offset-slate-900"
+                    class="rounded text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                 >
                     Dashboard
                 </a>
@@ -17,7 +17,7 @@
                 <a
                     href="{{ route('profile') }}"
                     wire:navigate
-                    class="rounded text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:text-slate-400 dark:hover:text-white dark:focus-visible:ring-offset-slate-900"
+                    class="rounded text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                 >
                     Profile
                 </a>
@@ -25,7 +25,7 @@
                 <a
                     href="{{ route('settings') }}"
                     wire:navigate
-                    class="rounded text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:text-slate-400 dark:hover:text-white dark:focus-visible:ring-offset-slate-900"
+                    class="rounded text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                 >
                     Settings
                 </a>
@@ -33,7 +33,7 @@
                 <a
                     href="{{ route('login') }}"
                     wire:navigate
-                    class="rounded text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:text-slate-400 dark:hover:text-white dark:focus-visible:ring-offset-slate-900"
+                    class="rounded text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                 >
                     Sign in
                 </a>
@@ -41,7 +41,7 @@
                 <a
                     href="{{ route('register') }}"
                     wire:navigate
-                    class="rounded text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:text-slate-400 dark:hover:text-white dark:focus-visible:ring-offset-slate-900"
+                    class="rounded text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                 >
                     Create account
                 </a>

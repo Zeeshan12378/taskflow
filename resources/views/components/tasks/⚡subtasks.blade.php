@@ -172,25 +172,25 @@ new class extends Component
     $progress = $subtasks->isEmpty() ? 0 : (int) round($completedCount / $subtasks->count() * 100);
 @endphp
 
-<section @class(['mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900', 'mx-5 sm:mx-8' => $modal]) aria-labelledby="subtasks-heading-{{ $taskId }}">
+<section @class(['mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm', 'mx-5 sm:mx-8' => $modal]) aria-labelledby="subtasks-heading-{{ $taskId }}">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="subtasks-heading-{{ $taskId }}" class="text-lg font-semibold text-slate-900 dark:text-white">Subtasks</h2>
+        <h2 id="subtasks-heading-{{ $taskId }}" class="text-lg font-semibold text-slate-900">Subtasks</h2>
         @if ($subtasks->isNotEmpty())
-            <p class="text-sm text-slate-500 dark:text-slate-400">{{ $completedCount }} of {{ $subtasks->count() }} done</p>
+            <p class="text-sm text-slate-500">{{ $completedCount }} of {{ $subtasks->count() }} done</p>
         @endif
     </div>
 
     @if ($subtasks->isNotEmpty())
-        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label="Subtask progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progress }}">
+        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Subtask progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progress }}">
             <div class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: {{ $progress }}%"></div>
         </div>
     @endif
 
     @if ($feedback)
-        <p role="alert" class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">{{ $feedback }}</p>
+        <p role="alert" class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{{ $feedback }}</p>
     @endif
 
-    <ul class="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+    <ul class="mt-4 divide-y divide-slate-100">
         @forelse ($subtasks as $subtask)
             <li wire:key="subtask-{{ $subtask->id }}" class="flex items-center gap-3 py-2.5">
                 <input
@@ -201,35 +201,35 @@ new class extends Component
                     wire:loading.attr="disabled"
                     wire:target="toggleSubtask"
                     aria-label="Mark {{ $subtask->title }} as {{ $subtask->status->is_complete ? 'not done' : 'done' }}"
-                    class="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-950"
+                    class="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 disabled:opacity-50"
                 >
-                <span class="shrink-0 font-mono text-[11px] text-slate-500 dark:text-slate-400">{{ $subtask->issueKey($this->project) }}</span>
+                <span class="shrink-0 font-mono text-[11px] text-slate-500">{{ $subtask->issueKey($this->project) }}</span>
                 <button type="button" wire:click="openSubtask({{ $subtask->id }})" @class([
-                    'min-w-0 flex-1 truncate text-left text-sm font-medium hover:text-indigo-700 focus:outline-none focus-visible:underline dark:hover:text-indigo-300',
-                    'text-slate-400 line-through dark:text-slate-500' => $subtask->status->is_complete,
-                    'text-slate-900 dark:text-white' => ! $subtask->status->is_complete,
+                    'min-w-0 flex-1 truncate text-left text-sm font-medium hover:text-indigo-700 focus:outline-none focus-visible:underline',
+                    'text-slate-400 line-through' => $subtask->status->is_complete,
+                    'text-slate-900' => ! $subtask->status->is_complete,
                 ])>{{ $subtask->title }}</button>
                 @if ($subtask->subtasks_count > 0)
-                    <span title="Nested subtasks done" class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ $subtask->completed_subtasks_count }}/{{ $subtask->subtasks_count }}</span>
+                    <span title="Nested subtasks done" class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{{ $subtask->completed_subtasks_count }}/{{ $subtask->subtasks_count }}</span>
                 @endif
-                <span class="hidden shrink-0 text-xs text-slate-500 sm:inline dark:text-slate-400">{{ $subtask->status->name }}</span>
+                <span class="hidden shrink-0 text-xs text-slate-500 sm:inline">{{ $subtask->status->name }}</span>
                 @if ($subtask->assignee)
-                    <span title="Assigned to {{ $subtask->assignee->name }}" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700 dark:bg-indigo-400/20 dark:text-indigo-200">{{ strtoupper(substr($subtask->assignee->name, 0, 1)) }}</span>
+                    <span title="Assigned to {{ $subtask->assignee->name }}" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700">{{ strtoupper(substr($subtask->assignee->name, 0, 1)) }}</span>
                 @endif
             </li>
         @empty
-            <li class="py-2 text-sm text-slate-500 dark:text-slate-400">No subtasks yet. Break this task into smaller steps that teammates can pick up.</li>
+            <li class="py-2 text-sm text-slate-500">No subtasks yet. Break this task into smaller steps that teammates can pick up.</li>
         @endforelse
     </ul>
 
     @if ($this->canAddSubtasks)
         <form wire:submit="addSubtask" class="mt-3 flex gap-2">
             <label for="new-subtask-{{ $taskId }}" class="sr-only">New subtask title</label>
-            <input id="new-subtask-{{ $taskId }}" type="text" wire:model="newSubtaskTitle" maxlength="180" placeholder="Add a subtask and press Enter" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
-            <button type="submit" wire:loading.attr="disabled" wire:target="addSubtask" class="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">Add</button>
+            <input id="new-subtask-{{ $taskId }}" type="text" wire:model="newSubtaskTitle" maxlength="180" placeholder="Add a subtask and press Enter" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-soft outline-none placeholder:text-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10">
+            <button type="submit" wire:loading.attr="disabled" wire:target="addSubtask" class="shrink-0 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">Add</button>
         </form>
-        @error('newSubtaskTitle') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+        @error('newSubtaskTitle') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
     @elseif ($this->canEdit)
-        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">Subtasks can be nested {{ \App\Models\Task::MAX_DEPTH }} levels deep. Open the parent task to add more steps.</p>
+        <p class="mt-3 text-xs text-slate-500">Subtasks can be nested {{ \App\Models\Task::MAX_DEPTH }} levels deep. Open the parent task to add more steps.</p>
     @endif
 </section>
