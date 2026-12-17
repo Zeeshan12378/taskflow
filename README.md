@@ -11,7 +11,7 @@ For an AI-oriented architecture and continuation guide, read [docs/AI_HANDOFF.md
 - Rate limits on sign-in, sign-up (5 accounts per network per hour), password reset requests, and verification emails. Every web response carries browser security headers, plus HSTS over HTTPS.
 - Dashboard with project and task summaries.
 - Teams with owners, admins, and members. Team members inherit access to team projects; projects can also grant direct access.
-- Projects with overview, board, list, sprint-grouped task list, calendar, reports, and settings views. Reports include task distributions, recent activity and completion trends. Projects have configurable workflow columns and a completion column.
+- Projects with overview, board, list, sprint-grouped task list, calendar, reports, and settings views. Reports include task distributions, recent activity and completion trends. Projects have configurable workflow columns and a completion column. Each column has a type (to do, in progress, review, blocked or done): review columns require a reviewer and blocked columns require a reason, whatever the column is named.
 - Task types (`task`, `bug`, `feature`), priorities (`low`, `medium`, `high`, `urgent`), due dates, blocked reasons, assignees, reviewers, and story point estimates on the Fibonacci scale (1–21).
 - Optional HTTPS GitHub references on tasks, restricted to `github.com` URLs and recorded in task activity.
 - Board search and filters for workflow status, type, priority, due dates, date ranges, assignee, reviewer, reporter, sprint, and blocked tasks. Drag cards to reorder within or move between columns; on touch devices, long-press anywhere on a card to drag. Manual sorting is disabled while filters are active.

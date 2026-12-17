@@ -249,6 +249,6 @@ class Task extends Model
 
     public function isBlocked(): bool
     {
-        return strtolower(trim((string) $this->status?->name)) === 'blocked';
+        return $this->status?->isBlocked() ?? false;
     }
 }

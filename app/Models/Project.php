@@ -14,12 +14,12 @@ class Project extends Model
     use HasFactory;
 
     public const DEFAULT_WORKFLOW_STATUSES = [
-        ['name' => 'To Do', 'position' => 0, 'is_complete' => false, 'color' => 'slate'],
-        ['name' => 'In Progress', 'position' => 1, 'is_complete' => false, 'color' => 'blue'],
-        ['name' => 'Complete', 'position' => 2, 'is_complete' => true, 'color' => 'emerald'],
-        ['name' => 'Verify', 'position' => 3, 'is_complete' => false, 'color' => 'amber'],
-        ['name' => 'Closed', 'position' => 4, 'is_complete' => true, 'color' => 'gray'],
-        ['name' => 'Blocked', 'position' => 5, 'is_complete' => false, 'color' => 'red'],
+        ['name' => 'To Do', 'category' => 'todo', 'position' => 0, 'is_complete' => false, 'color' => 'slate'],
+        ['name' => 'In Progress', 'category' => 'in_progress', 'position' => 1, 'is_complete' => false, 'color' => 'blue'],
+        ['name' => 'Complete', 'category' => 'done', 'position' => 2, 'is_complete' => true, 'color' => 'emerald'],
+        ['name' => 'Verify', 'category' => 'review', 'position' => 3, 'is_complete' => false, 'color' => 'amber'],
+        ['name' => 'Closed', 'category' => 'done', 'position' => 4, 'is_complete' => true, 'color' => 'gray'],
+        ['name' => 'Blocked', 'category' => 'blocked', 'position' => 5, 'is_complete' => false, 'color' => 'red'],
     ];
 
     protected $fillable = [
