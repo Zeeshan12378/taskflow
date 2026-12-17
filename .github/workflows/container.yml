@@ -69,7 +69,7 @@ jobs:
             sleep 2
           done
           curl -fsS http://127.0.0.1:8080/up > /dev/null
-          curl -fsS http://127.0.0.1:8080/ | grep -q TaskFlow
+          curl -fsS http://127.0.0.1:8080/ | grep -q Orbitask
           curl -fsS http://127.0.0.1:8080/login | grep -qi 'log in\|sign in'
           curl -fsS -H 'Authorization: Bearer ci-cron-secret-1234' http://127.0.0.1:8080/cron/snapshot-cycles | grep -q '"exit_code":0'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/cron/snapshot-cycles)" = 401

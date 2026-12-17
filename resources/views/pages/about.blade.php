@@ -1,15 +1,15 @@
 @extends('layouts.marketing')
 
-@section('title', 'About · TaskFlow')
+@section('title', 'About · Orbitask')
 
 @section('content')
     <section class="relative isolate overflow-hidden border-b border-slate-200 dark:border-slate-800">
         <div aria-hidden="true" class="absolute -left-32 -top-36 -z-10 h-96 w-96 rounded-full bg-indigo-200/50 blur-3xl dark:bg-indigo-600/10"></div>
         <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div class="max-w-3xl">
-                <span class="text-sm font-semibold uppercase tracking-[.16em] text-indigo-600 dark:text-indigo-300">About TaskFlow</span>
+                <span class="text-sm font-semibold uppercase tracking-[.16em] text-indigo-600 dark:text-indigo-300">About Orbitask</span>
                 <h1 class="mt-4 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl dark:text-white">Good work starts with a clear next step.</h1>
-                <p class="mt-6 text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">TaskFlow is a project and task management workspace designed to make planning feel clear, adaptable, and manageable. Bring your projects into one place, shape the workflow around your team, and focus on what moves forward next.</p>
+                <p class="mt-6 text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">Orbitask is a project and task management workspace designed to make planning feel clear, adaptable, and manageable. Bring your projects into one place, shape the workflow around your team, and focus on what moves forward next.</p>
             </div>
         </div>
     </section>
@@ -23,7 +23,7 @@
         <article class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <span class="text-sm font-semibold text-indigo-600 dark:text-indigo-300">Built as a learning project</span>
             <h2 class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">Made step by step</h2>
-            <p class="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-400">TaskFlow is also a hands-on Laravel project. It grows incrementally while exploring Livewire, accessible interfaces, secure authentication, and practical application design.</p>
+            <p class="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-400">Orbitask is also a hands-on Laravel project. It grows incrementally while exploring Livewire, accessible interfaces, secure authentication, and practical application design.</p>
         </article>
     </section>
 

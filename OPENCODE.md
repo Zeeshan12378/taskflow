@@ -1,4 +1,4 @@
-# OpenCode instructions for TaskFlow
+# OpenCode instructions for Orbitask
 
 You are helping build a learning project, not just generating code.
 Explain important decisions briefly and implement one small phase at a

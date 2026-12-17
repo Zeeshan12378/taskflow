@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Sign in · TaskFlow')] class extends Component
+new #[Layout('layouts.app')] #[Title('Sign in · Orbitask')] class extends Component
 {
     public string $email = '';
 
@@ -65,14 +65,14 @@ new #[Layout('layouts.app')] #[Title('Sign in · TaskFlow')] class extends Compo
 
     <div class="relative w-full max-w-md">
         <div class="flex flex-col items-center text-center">
-            <a href="/" aria-label="TaskFlow home" class="inline-flex rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-4 dark:focus-visible:ring-offset-slate-950">
+            <a href="/" aria-label="Orbitask home" class="inline-flex rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-4 dark:focus-visible:ring-offset-slate-950">
                 <x-brand-logo variant="full" class="h-auto w-56" />
             </a>
 
             <h1 class="mt-7 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Welcome back</h1>
 
             <p class="mt-2 max-w-sm text-sm leading-6 text-slate-500 dark:text-slate-400">
-                Sign in to continue to your TaskFlow workspace.
+                Sign in to continue to your Orbitask workspace.
             </p>
         </div>
 
@@ -179,7 +179,7 @@ new #[Layout('layouts.app')] #[Title('Sign in · TaskFlow')] class extends Compo
         </div>
 
         <p class="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
-            New to TaskFlow?
+            New to Orbitask?
             <a href="{{ route('register') }}" class="font-semibold text-indigo-600 transition hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 focus:outline-none focus-visible:underline">
                 Create an account
             </a>

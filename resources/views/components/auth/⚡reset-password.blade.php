@@ -11,7 +11,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Choose a new password · TaskFlow')] class extends Component
+new #[Layout('layouts.app')] #[Title('Choose a new password · Orbitask')] class extends Component
 {
     #[Locked]
     public string $token = '';
@@ -73,7 +73,7 @@ new #[Layout('layouts.app')] #[Title('Choose a new password · TaskFlow')] class
 
     <div class="relative w-full max-w-md">
         <div class="flex flex-col items-center text-center">
-            <a href="/" aria-label="TaskFlow home" class="inline-flex rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-4 dark:focus-visible:ring-offset-slate-950">
+            <a href="/" aria-label="Orbitask home" class="inline-flex rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-4 dark:focus-visible:ring-offset-slate-950">
                 <x-brand-logo variant="full" class="h-auto w-56" />
             </a>
 

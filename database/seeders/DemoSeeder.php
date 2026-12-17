@@ -27,11 +27,11 @@ use Illuminate\Support\Facades\Hash;
  * undoes anything visitors changed. Other accounts and their projects are
  * never touched.
  *
- * Login: demo@taskflow.dev / demo12345
+ * Login: demo@orbitask.dev / demo12345
  */
 class DemoSeeder extends Seeder
 {
-    public const EMAIL = 'demo@taskflow.dev';
+    public const EMAIL = 'demo@orbitask.dev';
 
     public const PASSWORD = 'demo12345';
 
@@ -40,10 +40,10 @@ class DemoSeeder extends Seeder
     /** @var array<string, array{name: string, email: string, role: string}> */
     private const PEOPLE = [
         'demo' => ['name' => 'Demo User', 'email' => self::EMAIL, 'role' => 'owner'],
-        'ayesha' => ['name' => 'Ayesha Khan', 'email' => 'ayesha.demo@taskflow.dev', 'role' => 'admin'],
-        'bilal' => ['name' => 'Bilal Ahmed', 'email' => 'bilal.demo@taskflow.dev', 'role' => 'member'],
-        'sara' => ['name' => 'Sara Malik', 'email' => 'sara.demo@taskflow.dev', 'role' => 'member'],
-        'hamza' => ['name' => 'Hamza Raza', 'email' => 'hamza.demo@taskflow.dev', 'role' => 'member'],
+        'ayesha' => ['name' => 'Ayesha Khan', 'email' => 'ayesha.demo@orbitask.dev', 'role' => 'admin'],
+        'bilal' => ['name' => 'Bilal Ahmed', 'email' => 'bilal.demo@orbitask.dev', 'role' => 'member'],
+        'sara' => ['name' => 'Sara Malik', 'email' => 'sara.demo@orbitask.dev', 'role' => 'member'],
+        'hamza' => ['name' => 'Hamza Raza', 'email' => 'hamza.demo@orbitask.dev', 'role' => 'member'],
     ];
 
     /**
@@ -151,7 +151,10 @@ class DemoSeeder extends Seeder
 
     private function removeDemoData(): void
     {
-        $userIds = User::query()->whereIn('email', array_column(self::PEOPLE, 'email'))->pluck('id');
+        $emails = array_column(self::PEOPLE, 'email');
+        // Demo accounts from before the Orbitask rename used the taskflow.dev domain.
+        $legacyEmails = str_replace('@orbitask.dev', '@taskflow.dev', $emails);
+        $userIds = User::query()->whereIn('email', [...$emails, ...$legacyEmails])->pluck('id');
 
         DB::table('notifications')->where('notifiable_type', User::class)->whereIn('notifiable_id', $userIds)->delete();
         Project::query()->whereIn('user_id', $userIds)->get()->each->delete();

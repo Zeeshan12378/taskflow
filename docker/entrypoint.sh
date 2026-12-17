@@ -1,5 +1,5 @@
 #!/bin/sh
-# TaskFlow entrypoint (Render).
+# Orbitask entrypoint (Render).
 # Runs on every container start, with Render's environment variables set.
 set -e
 

@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
 
-    <title>{{ $title ?? 'TaskFlow' }}</title>
+    <title>{{ $title ?? 'Orbitask' }}</title>
 
     <script>
         (function () {
@@ -29,7 +29,7 @@
                 document.documentElement.dataset.theme = theme;
             };
 
-            window.TaskFlow = {
+            window.Orbitask = {
                 theme: initialTheme,
                 applyTheme(theme) {
                     this.theme = theme;
@@ -46,7 +46,7 @@
             apply(initialTheme);
 
             media.addEventListener('change', () => {
-                if (window.TaskFlow.theme === 'system') {
+                if (window.Orbitask.theme === 'system') {
                     apply('system');
                 }
             });
@@ -94,7 +94,7 @@
                         </a>
                         <div class="hidden md:block">
                             <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Workspace</p>
-                            <h1 class="truncate text-lg font-semibold text-slate-900 dark:text-white">{{ $title ?? 'TaskFlow' }}</h1>
+                            <h1 class="truncate text-lg font-semibold text-slate-900 dark:text-white">{{ $title ?? 'Orbitask' }}</h1>
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
@@ -116,7 +116,7 @@
                     {{ $slot }}
 
                     <footer class="mt-auto hidden border-t border-slate-200 bg-white px-6 py-5 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 md:block">
-                        &copy; {{ date('Y') }} TaskFlow. All rights reserved.
+                        &copy; {{ date('Y') }} Orbitask. All rights reserved.
                     </footer>
                 </div>
             </div>

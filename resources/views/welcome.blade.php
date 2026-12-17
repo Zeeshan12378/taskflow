@@ -1,6 +1,6 @@
 @extends('layouts.marketing')
 
-@section('title', 'TaskFlow · Plan, Organize, Get Things Done')
+@section('title', 'Orbitask · Plan, Organize, Get Things Done')
 
 @section('content')
     <section class="relative isolate overflow-hidden">
@@ -16,7 +16,7 @@
                     <span class="bg-gradient-to-r from-indigo-600 to-blue-500 bg-clip-text text-transparent">Achieve your goals.</span>
                 </h1>
                 <p class="mt-6 max-w-lg text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">
-                    TaskFlow helps you manage projects, organize tasks, and see what needs attention with a flexible board built around the way you work.
+                    Orbitask helps you manage projects, organize tasks, and see what needs attention with a flexible board built around the way you work.
                 </p>
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                     <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:-translate-y-0.5 hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">

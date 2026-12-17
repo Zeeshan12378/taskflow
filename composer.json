@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "zeeshan12378/taskflow",
     "type": "project",
-    "description": "TaskFlow: project and task management for software teams, built with Laravel and Livewire.",
+    "description": "Orbitask: project and task management for software teams, built with Laravel and Livewire.",
     "keywords": ["laravel", "livewire", "project-management", "kanban", "sprints"],
     "license": "MIT",
     "require": {

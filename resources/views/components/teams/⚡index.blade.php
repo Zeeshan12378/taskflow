@@ -9,7 +9,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Teams · TaskFlow')] class extends Component
+new #[Layout('layouts.app')] #[Title('Teams · Orbitask')] class extends Component
 {
     public string $name = '';
 
@@ -82,14 +82,14 @@ new #[Layout('layouts.app')] #[Title('Teams · TaskFlow')] class extends Compone
             @else
                 <section class="mt-6 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center dark:border-slate-700 dark:bg-slate-900">
                     <h2 class="text-lg font-semibold text-slate-900 dark:text-white">No teams yet</h2>
-                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Create a team to share projects and collaborate with other TaskFlow members.</p>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Create a team to share projects and collaborate with other Orbitask members.</p>
                 </section>
             @endif
         </section>
 
         <aside class="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Create a team</h2>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">You’ll be its owner and can add existing TaskFlow users.</p>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">You’ll be its owner and can add existing Orbitask users.</p>
             <form wire:submit="createTeam" class="mt-5 space-y-4">
                 <div>
                     <label for="team-name" class="block text-sm font-medium text-slate-900 dark:text-slate-200">Team name</label>

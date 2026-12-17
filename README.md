@@ -1,6 +1,6 @@
-# TaskFlow
+# Orbitask
 
-TaskFlow is a project and task management application for software teams: boards, sprints, bug tracking, review, QA, planning, and delivery in one place. It is built with Laravel 13, Livewire 4 single-file components, Tailwind CSS 4, Vite, and SQLite for local development.
+Orbitask is a project and task management application for software teams: boards, sprints, bug tracking, review, QA, planning, and delivery in one place. It is built with Laravel 13, Livewire 4 single-file components, Tailwind CSS 4, Vite, and SQLite for local development.
 
 For an AI-oriented architecture and continuation guide, read [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md). The broader product plan is in [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md); the application code and migrations are authoritative when the plan is out of date.
 
@@ -117,7 +117,7 @@ All application routes except the public landing, information, login, and regist
 
 ## Deploying to Vercel
 
-TaskFlow runs on Vercel's Container runtime (beta, all plans) with a Neon Postgres database. `Dockerfile.vercel` builds a FrankenPHP image, and `vercel.json` registers the daily cron jobs.
+Orbitask runs on Vercel's Container runtime (beta, all plans) with a Neon Postgres database. `Dockerfile.vercel` builds a FrankenPHP image, and `vercel.json` registers the daily cron jobs.
 
 1. Import the GitHub repository at [vercel.com/new](https://vercel.com/new). Vercel picks the **Container** preset from `Dockerfile.vercel`.
 2. Under **Storage**, add **Neon** from the Marketplace and connect it to the project. This sets `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED`.

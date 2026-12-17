@@ -7,7 +7,7 @@ use App\Models\Project;
 use App\Models\Task;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Dashboard · TaskFlow')] class extends Component
+new #[Layout('layouts.app')] #[Title('Dashboard · Orbitask')] class extends Component
 {
     #[Computed]
     public function projectCount(): int

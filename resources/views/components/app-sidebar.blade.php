@@ -26,8 +26,8 @@
                 x-on:click="sidebarOpen = false"
                 class="flex min-w-0 flex-1 items-center gap-3 overflow-hidden rounded-lg px-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400"
                 :class="sidebarCollapsed ? 'flex-none !px-0' : ''"
-                aria-label="TaskFlow dashboard"
-                title="TaskFlow"
+                aria-label="Orbitask dashboard"
+                title="Orbitask"
             >
                 <span x-show="! sidebarCollapsed" x-transition.opacity class="block min-w-0 flex-1">
                     <x-brand-logo variant="full" class="h-auto w-full max-w-[216px]" />

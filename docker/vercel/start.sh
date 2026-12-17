@@ -1,5 +1,5 @@
 #!/bin/sh
-# TaskFlow start-up on Vercel. Runs on every cold start, so keep it fast.
+# Orbitask start-up on Vercel. Runs on every cold start, so keep it fast.
 # Migrations do NOT run here: several instances can start at once. They run
 # from the "Migrate production database" GitHub workflow instead.
 set -e
