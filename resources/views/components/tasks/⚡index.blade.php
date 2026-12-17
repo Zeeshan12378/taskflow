@@ -505,7 +505,7 @@ new #[Layout('layouts.app')] #[Title('Tasks · Orbitasks')] class extends Compon
     </div>
     @if ($taskModalOpen && $modalProjectId)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-6" x-data x-on:keydown.escape.window="$wire.closeTaskModal()" wire:key="task-modal-shell-{{ $modalProjectId }}-{{ $modalTaskId ?? 'new' }}">
-            <section role="dialog" aria-modal="true" aria-label="{{ $modalTaskId ? 'Task details' : 'Create a task' }}" class="max-h-[calc(100vh-1.5rem)] w-full max-w-6xl overflow-y-auto rounded-2xl bg-white shadow-2xl ring-1 ring-black/10 sm:max-h-[calc(100vh-3rem)]">
+            <section role="dialog" aria-modal="true" aria-label="{{ $modalTaskId ? 'Task details' : 'Create a task' }}" class="max-h-[calc(100vh-1.5rem)] w-full max-w-7xl overflow-y-auto rounded-3xl bg-white shadow-2xl ring-1 ring-black/10 sm:max-h-[calc(100vh-3rem)]">
                 @livewire('tasks.form', ['project' => $modalProjectId, 'task' => $modalTaskId, 'modal' => true], key('my-task-modal-'.$modalProjectId.'-'.($modalTaskId ?? 'new')))
             </section>
         </div>

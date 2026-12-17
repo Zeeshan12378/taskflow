@@ -655,7 +655,8 @@ class TasksTest extends TestCase
 
         Livewire::actingAs($user)
             ->test('tasks.form', ['project' => $project->id, 'task' => $task->id, 'modal' => true])
-            ->assertSee('Details')
+            ->assertSee('Mark done')
+            ->assertSee('Copy link')
             ->assertSee('Assignee')
             ->assertSee('Priority')
             ->assertSee('Reporter')
@@ -667,6 +668,54 @@ class TasksTest extends TestCase
             ->assertDispatched('task-modal-refresh');
 
         $this->assertDatabaseHas('tasks', ['id' => $task->id, 'priority' => 'urgent']);
+    }
+
+    public function test_mark_done_moves_the_task_to_the_first_done_column(): void
+    {
+        $user = User::factory()->create();
+        $project = $this->createProject($user);
+        $task = $this->createTask($user, $project, ['title' => 'Ship the landing page']);
+
+        Livewire::actingAs($user)
+            ->test('tasks.form', ['project' => $project->id, 'task' => $task->id, 'modal' => true])
+            ->call('markDone')
+            ->assertHasNoErrors()
+            ->assertDontSee('Mark done');
+
+        $this->assertSame('Complete', $task->fresh()->status->name);
+    }
+
+    public function test_a_copied_task_link_opens_the_task_on_the_board(): void
+    {
+        $user = User::factory()->create();
+        $project = $this->createProject($user);
+        $task = $this->createTask($user, $project, ['title' => 'Linked task']);
+
+        $this->actingAs($user)
+            ->get(route('projects.board', ['project' => $project, 'task' => $task->id]))
+            ->assertOk()
+            ->assertSee('Copy link');
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('projects.board', ['project' => $project, 'task' => $task->id]))
+            ->assertNotFound();
+    }
+
+    public function test_the_task_modal_shows_comments_in_the_side_panel(): void
+    {
+        $user = User::factory()->create();
+        $project = $this->createProject($user);
+        $task = $this->createTask($user, $project, ['title' => 'Talk it through']);
+
+        Livewire::actingAs($user)
+            ->test('tasks.discussion', ['projectId' => $project->id, 'taskId' => $task->id, 'panel' => true])
+            ->assertSee('Comments · 0')
+            ->assertSee('All activity')
+            ->set('commentBody', '<p>Looks good to me</p>')
+            ->call('addComment')
+            ->assertHasNoErrors()
+            ->assertSee('Comments · 1')
+            ->assertSee('Looks good to me');
     }
 
     public function test_task_github_reference_can_be_added_cleared_and_is_recorded_in_activity(): void
