@@ -853,6 +853,7 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
 
                 <livewire:tasks.subtasks :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-subtasks-'.$taskId" />
                 <livewire:tasks.dependencies :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-dependencies-'.$taskId" />
+                <livewire:tasks.attachments :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-attachments-'.$taskId" />
             </div>
             <div class="lg:sticky lg:top-20 lg:self-start">
                 <fieldset @disabled($readOnly) class="m-0 min-w-0 border-0 p-0">
@@ -1161,6 +1162,7 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
         @unless ($modal)
             <livewire:tasks.subtasks :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-subtasks-'.$taskId" />
             <livewire:tasks.dependencies :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-dependencies-'.$taskId" />
+            <livewire:tasks.attachments :project-id="$projectId" :task-id="$taskId" :key="'task-attachments-'.$taskId" />
         @endunless
         <div @class(['px-5 pb-8 sm:px-8' => $modal])>
             <livewire:tasks.discussion :project-id="$projectId" :task-id="$taskId" :key="'task-discussion-'.$taskId" />

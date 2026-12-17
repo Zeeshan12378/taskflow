@@ -39,6 +39,14 @@ class TaskActivity extends Model
             return 'left a comment';
         }
 
+        if ($this->action === 'attached') {
+            return 'attached '.($this->details['attachments']['to'] ?? 'an image');
+        }
+
+        if ($this->action === 'detached') {
+            return 'removed the image '.($this->details['attachments']['from'] ?? '');
+        }
+
         $labels = [
             'title' => 'title',
             'description' => 'description',

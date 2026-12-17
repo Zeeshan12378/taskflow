@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AcceptInvitationLink;
 use App\Http\Controllers\RunScheduledTask;
+use App\Http\Controllers\ShowTaskAttachment;
+use App\Http\Controllers\UploadTaskAttachment;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +41,15 @@ Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $requ
 Route::get('/invitations/{token}', AcceptInvitationLink::class)
     ->middleware('throttle:20,1')
     ->name('invitations.accept');
+
+Route::get('/attachments/{attachment}', ShowTaskAttachment::class)
+    ->middleware(['auth', 'throttle:120,1'])
+    ->name('attachments.show');
+
+Route::post('/projects/{project}/tasks/{task}/attachments', UploadTaskAttachment::class)
+    ->middleware(['auth', 'throttle:30,1'])
+    ->whereNumber(['project', 'task'])
+    ->name('projects.tasks.attachments.store');
 
 Route::livewire('/dashboard', 'dashboard.index')
     ->middleware('auth')

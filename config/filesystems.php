@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Task Attachments Disk
+    |--------------------------------------------------------------------------
+    |
+    | Where images attached to tasks are stored. Use "s3" with any
+    | S3-compatible bucket (Backblaze B2's free 10 GB works well) in
+    | production, since the server's own disk does not survive deploys.
+    |
+    */
+
+    'attachments_disk' => env('ATTACHMENTS_DISK', 'local'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |
@@ -56,6 +69,10 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            // Only send checksums when an operation needs them, so S3-compatible
+            // stores such as Backblaze B2 accept uploads from newer AWS SDKs.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
             'throw' => false,
             'report' => false,
         ],

@@ -39,6 +39,10 @@ class Task extends Model
             }
         });
 
+        static::deleting(function (Task $task): void {
+            $task->attachments()->get()->each->delete();
+        });
+
         static::created(function (Task $task): void {
             $task->recordActivity('created', ['title' => ['to' => $task->title]]);
         });
@@ -260,6 +264,12 @@ class Task extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(TaskComment::class);
+    }
+
+    /** @return HasMany<TaskAttachment, $this> */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(TaskAttachment::class)->latest();
     }
 
     /** @return HasMany<TaskActivity, $this> */
