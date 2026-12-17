@@ -72,7 +72,7 @@ class NotificationsTest extends TestCase
         ]);
 
         Livewire::actingAs($member)
-            ->test('tasks.form', ['project' => $project->id, 'task' => $task->id])
+            ->test('tasks.discussion', ['projectId' => $project->id, 'taskId' => $task->id])
             ->set('commentBody', 'The endpoint shape looks good.')
             ->call('addComment')
             ->assertHasNoErrors();
@@ -235,7 +235,7 @@ class NotificationsTest extends TestCase
         ]);
 
         Livewire::actingAs($owner)
-            ->test('tasks.form', ['project' => $project->id, 'task' => $task->id])
+            ->test('tasks.discussion', ['projectId' => $project->id, 'taskId' => $task->id])
             ->set('commentBody', 'Ready for a look.')
             ->call('addComment')
             ->assertHasNoErrors();
