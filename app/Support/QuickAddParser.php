@@ -29,22 +29,22 @@ class QuickAddParser
     public static function parse(string $input, ?CarbonImmutable $today = null): array
     {
         $today ??= CarbonImmutable::today();
-        $text = ' '.preg_replace('/\s+/', ' ', trim($input)).' ';
+        $text = ' '.(string) preg_replace('/\s+/', ' ', trim($input)).' ';
         $result = ['title' => '', 'person' => null, 'project' => null, 'priority' => null, 'due_date' => null];
 
-        $text = preg_replace_callback('/\s@([\p{L}\p{N}._-]+)(?=\s)/u', function (array $match) use (&$result): string {
+        $text = (string) preg_replace_callback('/\s@([\p{L}\p{N}._-]+)(?=\s)/u', function (array $match) use (&$result): string {
             $result['person'] ??= $match[1];
 
             return ' ';
         }, $text);
 
-        $text = preg_replace_callback('/\s#([\p{L}\p{N}._-]+)(?=\s)/u', function (array $match) use (&$result): string {
+        $text = (string) preg_replace_callback('/\s#([\p{L}\p{N}._-]+)(?=\s)/u', function (array $match) use (&$result): string {
             $result['project'] ??= $match[1];
 
             return ' ';
         }, $text);
 
-        $text = preg_replace_callback('/\s!([a-z]*!?)(?=\s)/i', function (array $match) use (&$result): string {
+        $text = (string) preg_replace_callback('/\s!([a-z]*!?)(?=\s)/i', function (array $match) use (&$result): string {
             $priority = self::PRIORITY_ALIASES[strtolower($match[1])] ?? null;
 
             if ($priority === null) {
@@ -71,7 +71,7 @@ class QuickAddParser
                 break;
             }
 
-            $text = preg_replace_callback($pattern, function (array $match) use (&$result, $resolve): string {
+            $text = (string) preg_replace_callback($pattern, function (array $match) use (&$result, $resolve): string {
                 $date = $resolve($match);
 
                 if ($date === null || $result['due_date'] !== null) {
@@ -84,7 +84,7 @@ class QuickAddParser
             }, $text, 1);
         }
 
-        $result['title'] = trim((string) preg_replace('/\s+/', ' ', (string) $text));
+        $result['title'] = trim((string) preg_replace('/\s+/', ' ', $text));
 
         return $result;
     }
