@@ -184,7 +184,16 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
     #[Computed]
     public function canReorderTasks(): bool
     {
-        return trim($this->search) === '' && $this->activeFilterCount === 0;
+        return $this->canEditTasks && trim($this->search) === '' && $this->activeFilterCount === 0;
+    }
+
+    /**
+     * Viewers see the board but cannot add, move or delete tasks.
+     */
+    #[Computed]
+    public function canEditTasks(): bool
+    {
+        return $this->project->canEditTasks(auth()->user());
     }
 
     #[Computed]
@@ -540,7 +549,9 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
             @can('update', $this->project)
                 <a href="{{ route('projects.edit', $this->project) }}" wire:navigate class="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Project settings</a>
             @endcan
+            @if ($this->canEditTasks)
             <button type="button" wire:click="openCreateTask" class="inline-flex min-h-10 items-center justify-center rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">New task</button>
+            @endif
         </div>
     </div>
 
@@ -585,7 +596,7 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
             @php($columnTasks = $this->tasksByStatus->get($status->id, collect()))
             <section
                 wire:key="board-column-{{ $status->id }}"
-                @if (! $this->canReorderTasks)
+                @if ($this->canEditTasks && ! $this->canReorderTasks)
                     x-on:dragover.prevent="$event.dataTransfer.dropEffect = 'move'"
                     x-on:drop.prevent="const taskId = Number($event.dataTransfer.getData('text/plain')); if (taskId) $wire.moveTask(taskId, {{ $status->id }})"
                 @endif
@@ -615,7 +626,7 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
                             wire:key="board-task-{{ $task->id }}"
                             @if ($this->canReorderTasks)
                                 wire:sort:item="{{ $task->id }}"
-                            @else
+                            @elseif ($this->canEditTasks)
                                 draggable="true"
                                 x-on:dragstart="$event.dataTransfer.effectAllowed = 'move'; $event.dataTransfer.setData('text/plain', '{{ $task->id }}')"
                             @endif
@@ -669,26 +680,28 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
                                 @else
                                     <span class="sr-only">Unassigned</span>
                                 @endif
+                                @if ($this->canEditTasks)
                                 <select aria-label="Move {{ $task->title }} to a column" wire:change="moveTask({{ $task->id }}, $event.target.value)" wire:loading.attr="disabled" wire:target="moveTask" class="max-w-32 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
                                     @foreach ($this->project->statuses as $option)
                                         <option value="{{ $option->id }}" @selected($option->id === $status->id)>{{ $option->name }}</option>
                                     @endforeach
                                 </select>
+                                @endif
                             </div>
                             <div class="mt-2 flex justify-end gap-3 text-xs">
                                 <button type="button" wire:click="openTask({{ $task->id }})" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">Open</button>
-                                <button type="button" wire:click="deleteTask({{ $task->id }})" wire:confirm="Delete {{ $task->title }}? This cannot be undone." wire:loading.attr="disabled" wire:target="deleteTask" class="font-medium text-red-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50 dark:text-red-400">Delete</button>
+                                @if ($this->canEditTasks && ($task->user_id === auth()->id() || $this->project->canManage(auth()->user())))<button type="button" wire:click="deleteTask({{ $task->id }})" wire:confirm="Delete {{ $task->title }}? This cannot be undone." wire:loading.attr="disabled" wire:target="deleteTask" class="font-medium text-red-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50 dark:text-red-400">Delete</button>@endif
                             </div>
                         </article>
                     @empty
                         <div @if ($this->canReorderTasks) wire:sort:ignore @endif class="rounded-lg border border-dashed border-slate-300 bg-white/70 px-4 py-7 text-center dark:border-slate-700 dark:bg-slate-950/40">
                             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">No tasks in this column</p>
-                            <button type="button" wire:click="openCreateTask" class="mt-2 inline-block text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Add a task</button>
+                            @if ($this->canEditTasks)<button type="button" wire:click="openCreateTask" class="mt-2 inline-block text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Add a task</button>@endif
                         </div>
                     @endforelse
                 </div>
 
-                @if ($quickAddStatusId === $status->id)
+                @if ($this->canEditTasks && $quickAddStatusId === $status->id)
                     <form
                         wire:submit="createQuickTask({{ $status->id }})"
                         x-data
@@ -714,7 +727,7 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
                             <button type="submit" wire:loading.attr="disabled" wire:target="createQuickTask" class="rounded-md bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">Add task</button>
                         </div>
                     </form>
-                @else
+                @elseif ($this->canEditTasks)
                     <button
                         type="button"
                         wire:click="startQuickAddTask({{ $status->id }})"

@@ -4,6 +4,7 @@ use App\Actions\Cycles\CompleteCycle;
 use App\Actions\Cycles\PlanCycle;
 use App\Actions\Cycles\StartCycle;
 use App\Enums\CycleStartResult;
+use App\Enums\Role;
 use App\Models\Team;
 use App\Models\Cycle;
 use App\Support\RichText;
@@ -258,7 +259,7 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
 
         $validated = $this->validate([
             'memberEmail' => ['required', 'email', 'max:255', Rule::exists('users', 'email')],
-            'memberRole' => ['required', Rule::in(['member', 'admin'])],
+            'memberRole' => ['required', Rule::in(Role::assignableValues())],
         ]);
 
         $member = User::query()->where('email', $validated['memberEmail'])->firstOrFail();
@@ -287,7 +288,7 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
         $team = $this->team;
         $this->authorize('update', $team);
 
-        if (! in_array($role, ['member', 'admin'], true) || $memberId === $team->owner_id) {
+        if (! in_array($role, Role::assignableValues(), true) || $memberId === $team->owner_id) {
             return;
         }
 
@@ -519,7 +520,7 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
                     <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">They need a Orbitask account. They’ll see all projects assigned to this team.</p>
                     <form wire:submit="addMember" class="mt-4 space-y-3">
                         <div><label for="member-email" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Account email</label><input id="member-email" type="email" wire:model="memberEmail" required placeholder="person@example.com" @error('memberEmail') aria-invalid="true" aria-describedby="member-email-error" @enderror class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">@error('memberEmail')<p id="member-email-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
-                        <div><label for="member-role" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Role</label><select id="member-role" wire:model="memberRole" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"><option value="member">Member</option>@if (auth()->id() === $this->team->owner_id)<option value="admin">Admin</option>@endif</select>@error('memberRole')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                        <div><label for="member-role" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Role</label><select id="member-role" wire:model="memberRole" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"><option value="member">Member</option><option value="viewer">Viewer (read and comment only)</option>@if (auth()->id() === $this->team->owner_id)<option value="admin">Admin</option>@endif</select>@error('memberRole')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
                         <button type="submit" wire:loading.attr="disabled" wire:target="addMember" class="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"><span wire:loading.remove wire:target="addMember">Add to team</span><span wire:loading wire:target="addMember">Adding...</span></button>
                     </form>
                 </section>
@@ -535,7 +536,7 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
                                 @if ($member->id === $this->team->owner_id)
                                     <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-300">Owner</span>
                                 @elseif (auth()->user()->can('update', $this->team))
-                                    <select aria-label="Role for {{ $member->name }}" wire:change="updateMemberRole({{ $member->id }}, $event.target.value)" @disabled(auth()->id() !== $this->team->owner_id && $member->pivot->role === 'admin') class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"><option value="member" @selected($member->pivot->role === 'member')>Member</option>@if (auth()->id() === $this->team->owner_id)<option value="admin" @selected($member->pivot->role === 'admin')>Admin</option>@endif</select>
+                                    <select aria-label="Role for {{ $member->name }}" wire:change="updateMemberRole({{ $member->id }}, $event.target.value)" @disabled(auth()->id() !== $this->team->owner_id && $member->pivot->role === 'admin') class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"><option value="member" @selected($member->pivot->role === 'member')>Member</option><option value="viewer" @selected($member->pivot->role === 'viewer')>Viewer</option>@if (auth()->id() === $this->team->owner_id)<option value="admin" @selected($member->pivot->role === 'admin')>Admin</option>@endif</select>
                                     <button type="button" wire:click="removeMember({{ $member->id }})" wire:confirm="Remove {{ $member->name }} from this team?" class="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:text-red-400 dark:hover:bg-red-500/10">Remove</button>
                                 @else
                                     <span class="text-xs font-medium capitalize text-slate-500 dark:text-slate-400">{{ $member->pivot->role }}</span>

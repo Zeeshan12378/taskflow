@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class Project extends Model
 {
@@ -95,30 +97,38 @@ class Project extends Model
         });
     }
 
-    public function isAccessibleBy(User $user): bool
+    /**
+     * The highest role the person holds here: project owner, team role, or direct project role.
+     */
+    public function roleFor(User $user): ?Role
     {
         if ($this->user_id === $user->id) {
-            return true;
+            return Role::Owner;
         }
 
-        if ($this->team_id && $user->teams()->whereKey($this->team_id)->exists()) {
-            return true;
-        }
+        $this->loadMissing(['team.members', 'members']);
 
-        return $this->members()->whereKey($user->id)->exists();
+        $roles = array_filter([
+            $this->team?->roleFor($user),
+            ($member = $this->members->firstWhere('id', $user->id)) ? Role::fromPivot($member->pivot->role) : null,
+        ]);
+
+        return collect($roles)->sortByDesc(fn (Role $role): int => $role->rank())->first();
+    }
+
+    public function isAccessibleBy(User $user): bool
+    {
+        return $this->roleFor($user) !== null;
     }
 
     public function canManage(User $user): bool
     {
-        if ($this->user_id === $user->id) {
-            return true;
-        }
+        return $this->roleFor($user)?->canManage() ?? false;
+    }
 
-        if ($this->team && $this->team->isManager($user)) {
-            return true;
-        }
-
-        return $this->members()->whereKey($user->id)->wherePivotIn('role', ['admin'])->exists();
+    public function canEditTasks(User $user): bool
+    {
+        return $this->roleFor($user)?->canEditTasks() ?? false;
     }
 
     public function accessibleMembers()
@@ -137,5 +147,23 @@ class Project extends Model
     public function accessibleMemberIds(): array
     {
         return $this->accessibleMembers()->pluck('id')->all();
+    }
+
+    /**
+     * People who can be assigned or asked to review: everyone with access except viewers.
+     */
+    public function assignableMembers(): Collection
+    {
+        return $this->accessibleMembers()
+            ->filter(fn (User $member): bool => $this->canEditTasks($member))
+            ->values();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    public function assignableMemberIds(): array
+    {
+        return $this->assignableMembers()->pluck('id')->all();
     }
 }

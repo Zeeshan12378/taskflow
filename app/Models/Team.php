@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,17 +41,29 @@ class Team extends Model
         return $this->hasMany(Cycle::class)->orderByDesc('start_date');
     }
 
+    /**
+     * The person's role in this team, or null when they are not in it.
+     */
+    public function roleFor(User $user): ?Role
+    {
+        if ($this->owner_id === $user->id) {
+            return Role::Owner;
+        }
+
+        $member = $this->relationLoaded('members')
+            ? $this->members->firstWhere('id', $user->id)
+            : $this->members()->whereKey($user->id)->first();
+
+        return $member === null ? null : Role::fromPivot($member->pivot->role);
+    }
+
     public function hasMember(User $user): bool
     {
-        return $this->members()->whereKey($user->id)->exists();
+        return $this->roleFor($user) !== null;
     }
 
     public function isManager(User $user): bool
     {
-        if ($this->owner_id === $user->id) {
-            return true;
-        }
-
-        return $this->members()->whereKey($user->id)->wherePivotIn('role', ['owner', 'admin'])->exists();
+        return $this->roleFor($user)?->canManage() ?? false;
     }
 }
