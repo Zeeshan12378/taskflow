@@ -759,12 +759,13 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
     @endunless
 
     @if ($modal && $taskId)
-        <header class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/95 px-5 py-3 backdrop-blur sm:px-8">
-            <nav aria-label="Task path" class="flex min-w-0 items-center truncate text-sm font-medium text-slate-500">{{ $this->project->name }}@foreach ($this->task->ancestors() as $ancestor)<span class="px-1" aria-hidden="true">/</span><button type="button" wire:click="$dispatch('task-modal-open', { taskId: {{ $ancestor->id }} })" title="{{ $ancestor->title }}" class="font-mono hover:text-indigo-600 focus:outline-none focus-visible:underline">{{ $ancestor->issueKey($this->project) }}</button>@endforeach<span class="px-1" aria-hidden="true">/</span><span class="font-mono" aria-current="page">{{ $this->task->issueKey($this->project) }}</span></nav>
-            <button type="button" wire:click="$dispatch('task-modal-close')" aria-label="Close task details" class="ml-4 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xl text-slate-500 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">×</button>
+        <header class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-5 py-3 backdrop-blur-md sm:px-8">
+            <nav aria-label="Task path" class="flex min-w-0 items-center truncate text-sm font-medium text-slate-500">{{ $this->project->name }}@foreach ($this->task->ancestors() as $ancestor)<span class="px-1" aria-hidden="true">/</span><button type="button" wire:click="$dispatch('task-modal-open', { taskId: {{ $ancestor->id }} })" title="{{ $ancestor->title }}" class="font-mono hover:text-indigo-600 focus:outline-none focus-visible:underline">{{ $ancestor->issueKey($this->project) }}</button>@endforeach<span class="px-1" aria-hidden="true">/</span><span class="rounded-full bg-indigo-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-indigo-700" aria-current="page">{{ $this->task->issueKey($this->project) }}</span></nav>
+            <button type="button" wire:click="$dispatch('task-modal-close')" aria-label="Close task details" class="ml-4 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xl text-slate-500 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">×</button>
         </header>
-        <fieldset @disabled($readOnly) class="m-0 grid min-w-0 gap-6 border-0 p-5 sm:p-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.9fr)]">
+        <div class="grid min-w-0 gap-6 p-5 sm:p-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.9fr)]">
             <div class="min-w-0">
+                <fieldset @disabled($readOnly) class="m-0 min-w-0 border-0 p-0">
                 @if ($readOnly)<p role="status" class="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">You have view-only access to this project. You can read this task and join the discussion, but not change it.</p>@endif
                 @if ($editingTitle)
                     <div class="flex items-start gap-2">
@@ -772,11 +773,37 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
                         <button type="button" wire:click="saveInlineField('title')" aria-label="Save title" class="rounded-full bg-indigo-600 px-3 py-2 text-white hover:bg-indigo-700">✓</button><button type="button" wire:click="cancelInlineField('title')" aria-label="Cancel title edit" class="rounded-lg border border-slate-300 px-3 py-2 text-slate-600">×</button>
                     </div>
                 @else
-                    <button type="button" wire:click="editInlineField('title')" class="group w-full rounded text-left text-2xl font-bold tracking-tight text-slate-900 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><span>{{ $this->task->title }}</span><span class="ml-2 text-sm font-normal text-slate-400 opacity-0 transition group-hover:opacity-100">Edit</span></button>
+                    <button type="button" wire:click="editInlineField('title')" class="group w-full rounded text-left font-display text-3xl font-extrabold tracking-tight text-slate-900 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><span>{{ $this->task->title }}</span><span class="ml-2 text-sm font-normal text-slate-400 opacity-0 transition group-hover:opacity-100">Edit</span></button>
                 @endif
 
-                <div class="mt-7">
-                    <h2 class="text-sm font-semibold text-slate-800">Description</h2>
+                @php
+                    $statusCategory = $this->task->status?->category?->value;
+                    $priorityLevel = $this->task->priority;
+                @endphp
+                <div class="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    <span @class([
+                        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1',
+                        'bg-slate-100 text-slate-700' => in_array($statusCategory, [null, 'todo'], true),
+                        'bg-amber-50 text-amber-800' => $statusCategory === 'in_progress',
+                        'bg-blue-50 text-blue-800' => $statusCategory === 'review',
+                        'bg-red-50 text-red-700' => $statusCategory === 'blocked',
+                        'bg-emerald-50 text-emerald-800' => $statusCategory === 'done',
+                    ])><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ $this->task->status?->name ?? 'No status' }}</span>
+                    <span @class([
+                        'rounded-full px-2.5 py-1 capitalize',
+                        'bg-red-600 text-white' => $priorityLevel === 'urgent',
+                        'bg-orange-100 text-orange-800' => $priorityLevel === 'high',
+                        'bg-amber-100 text-amber-900' => $priorityLevel === 'medium',
+                        'bg-slate-100 text-slate-600' => ! in_array($priorityLevel, ['urgent', 'high', 'medium'], true),
+                    ])>{{ $priorityLevel }} priority</span>
+                    <span class="rounded-full border border-slate-200 px-2.5 py-1 capitalize text-slate-600">{{ $this->task->type }}</span>
+                    @if ($this->task->due_date)
+                        <span @class(['rounded-full px-2.5 py-1', 'bg-red-50 text-red-700' => $this->task->due_date->isPast() && $statusCategory !== 'done', 'border border-slate-200 text-slate-600' => ! ($this->task->due_date->isPast() && $statusCategory !== 'done')])>Due {{ $this->task->due_date->format('M j') }}</span>
+                    @endif
+                </div>
+
+                <div class="mt-8">
+                    <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Description</h2>
                     @if ($editingDescription)
                         <div class="mt-2">
                             <x-rich-text-editor model="description" :value="$description" id="inlineDescription" label="Task description" placeholder="Add a description..." min-height="8rem" class="w-full" />
@@ -788,15 +815,17 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
                     @endif
                 </div>
 
-                <section class="mt-6 space-y-3 rounded-lg border border-slate-200 p-4" aria-label="Task checklist">
+                <section class="mt-6 space-y-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-5" aria-label="Task checklist">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 class="text-sm font-medium text-slate-900">Checklist <span class="font-normal text-slate-500">(optional, up to 30 items)</span></h2>
                             @if ($checklistItems !== [])
-                                <p class="mt-1 text-xs text-slate-500">{{ count(array_filter($checklistItems, fn ($item) => (bool) ($item['completed'] ?? false))) }} of {{ count($checklistItems) }} complete</p>
+                                @php($checklistDoneCount = count(array_filter($checklistItems, fn ($item) => (bool) ($item['completed'] ?? false))))
+                                <p class="mt-1 text-xs text-slate-500">{{ $checklistDoneCount }} of {{ count($checklistItems) }} complete</p>
+                                <div class="mt-2 h-1.5 w-40 overflow-hidden rounded-full bg-slate-200" aria-hidden="true"><div class="h-full rounded-full bg-emerald-600 transition-all duration-500 ease-spring" style="width: {{ (int) round($checklistDoneCount / count($checklistItems) * 100) }}%"></div></div>
                             @endif
                         </div>
-                        <button type="button" wire:click="addChecklistItem" class="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">Add item</button>
+                        <button type="button" wire:click="addChecklistItem" class="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">Add item</button>
                     </div>
 
                     @error('checklistItems') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
@@ -820,8 +849,12 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
                         <button type="button" wire:click="saveChecklist" wire:loading.attr="disabled" wire:target="saveChecklist" class="inline-flex min-h-10 items-center justify-center rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">Save checklist</button>
                     </div>
                 </section>
+                </fieldset>
+
+                <livewire:tasks.subtasks :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-subtasks-'.$taskId" />
             </div>
-            <div>
+            <div class="lg:sticky lg:top-20 lg:self-start">
+                <fieldset @disabled($readOnly) class="m-0 min-w-0 border-0 p-0">
     @endif
 
     @if (! $modal || ! $taskId)
@@ -834,7 +867,7 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
 
     @if ($modal && $taskId)
         <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft" aria-label="Task details">
-            <header class="flex items-center justify-between border-b border-slate-100 px-4 py-3"><h2 class="text-sm font-semibold text-slate-800">Details</h2><svg class="h-4 w-4 text-slate-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg></header>
+            <header class="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-3"><h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Details</h2><svg class="h-4 w-4 text-slate-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg></header>
             <dl class="divide-y divide-slate-100 px-4">
                 <div class="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-3 py-3"><dt class="text-sm text-slate-600">Status</dt><dd class="min-w-0">@if ($editingDetailField === 'statusId')<div class="flex min-w-0 items-center gap-1.5"><select wire:model="statusId" aria-label="Task status" class="min-w-0 flex-1 rounded-md border border-indigo-300 bg-white px-2 py-1.5 text-sm">@foreach ($this->project->statuses as $status)<option value="{{ $status->id }}">{{ $status->name }}</option>@endforeach</select><button type="button" wire:click="saveDetailField('statusId')" aria-label="Save status" class="rounded-full bg-indigo-600 px-2 py-1 text-white">✓</button><button type="button" wire:click="cancelDetailField('statusId')" aria-label="Cancel status edit" class="rounded-md border border-slate-300 px-2 py-1 text-slate-600">×</button></div>@else<button type="button" wire:click="editDetailField('statusId')" class="w-full rounded-md px-2 py-1.5 text-left text-sm font-medium text-slate-800 hover:bg-slate-50">{{ $this->task->status?->name ?? 'No status' }}</button>@endif @error('statusId')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</dd></div>
                 <div class="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-3 py-3"><dt class="text-sm text-slate-600">Assignee</dt><dd class="min-w-0">@if ($editingDetailField === 'assigneeId')<div class="flex min-w-0 items-center gap-1.5"><select wire:model="assigneeId" aria-label="Task assignee" class="min-w-0 flex-1 rounded-md border border-indigo-300 bg-white px-2 py-1.5 text-sm"><option value="">Unassigned</option>@foreach ($this->project->assignableMembers() as $member)<option value="{{ $member->id }}">{{ $member->name }}</option>@endforeach</select><button type="button" wire:click="saveDetailField('assigneeId')" aria-label="Save assignee" class="rounded-full bg-indigo-600 px-2 py-1 text-white">✓</button><button type="button" wire:click="cancelDetailField('assigneeId')" aria-label="Cancel assignee edit" class="rounded-md border border-slate-300 px-2 py-1 text-slate-600">×</button></div>@else<button type="button" wire:click="editDetailField('assigneeId')" class="w-full truncate rounded-md px-2 py-1.5 text-left text-sm text-slate-800 hover:bg-slate-50">{{ $this->task->assignee?->name ?? 'Unassigned' }}</button>@endif @error('assigneeId')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</dd></div>
@@ -1118,12 +1151,17 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
     </form>
     @endif
     @if ($modal && $taskId)
+                </fieldset>
             </div>
-        </fieldset>
+        </div>
     @endif
 
     @if ($taskId)
-        <livewire:tasks.subtasks :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-subtasks-'.$taskId" />
-        <livewire:tasks.discussion :project-id="$projectId" :task-id="$taskId" :key="'task-discussion-'.$taskId" />
+        @unless ($modal)
+            <livewire:tasks.subtasks :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-subtasks-'.$taskId" />
+        @endunless
+        <div @class(['px-5 pb-8 sm:px-8' => $modal])>
+            <livewire:tasks.discussion :project-id="$projectId" :task-id="$taskId" :key="'task-discussion-'.$taskId" />
+        </div>
     @endif
 </main>

@@ -172,9 +172,9 @@ new class extends Component
     $progress = $subtasks->isEmpty() ? 0 : (int) round($completedCount / $subtasks->count() * 100);
 @endphp
 
-<section @class(['mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm', 'mx-5 sm:mx-8' => $modal]) aria-labelledby="subtasks-heading-{{ $taskId }}">
+<section @class(['mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft' => ! $modal, 'mt-6 rounded-2xl border border-slate-200 bg-white p-5' => $modal]) aria-labelledby="subtasks-heading-{{ $taskId }}">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="subtasks-heading-{{ $taskId }}" class="text-lg font-semibold text-slate-900">Subtasks</h2>
+        <h2 id="subtasks-heading-{{ $taskId }}" class="font-display text-lg font-bold text-slate-900">Subtasks</h2>
         @if ($subtasks->isNotEmpty())
             <p class="text-sm text-slate-500">{{ $completedCount }} of {{ $subtasks->count() }} done</p>
         @endif
