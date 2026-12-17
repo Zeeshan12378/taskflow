@@ -20,12 +20,12 @@ class TaskPolicy
 
     public function create(User $user, Project $project): bool
     {
-        return $project->isAccessibleBy($user);
+        return $project->canEditTasks($user);
     }
 
     public function update(User $user, Task $task): bool
     {
-        return $task->project->isAccessibleBy($user);
+        return $task->project->canEditTasks($user);
     }
 
     public function comment(User $user, Task $task): bool
@@ -35,7 +35,7 @@ class TaskPolicy
 
     public function delete(User $user, Task $task): bool
     {
-        return $task->project->isAccessibleBy($user)
+        return $task->project->canEditTasks($user)
             && ($task->user_id === $user->id || $task->project->canManage($user));
     }
 }
