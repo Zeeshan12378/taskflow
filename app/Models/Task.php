@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Notifications\TaskNotification;
+use App\Events\TaskActivityRecorded;
 use App\Support\RichText;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -35,14 +35,6 @@ class Task extends Model
 
         static::created(function (Task $task): void {
             $task->recordActivity('created', ['title' => ['to' => $task->title]]);
-
-            if ($task->assignee_id !== null) {
-                $task->notifyParticipants('assigned', [$task->assignee_id]);
-            }
-
-            if ($task->reviewer_id !== null) {
-                $task->notifyParticipants('review_assigned', [$task->reviewer_id]);
-            }
         });
 
         static::updated(function (Task $task): void {
@@ -71,18 +63,6 @@ class Task extends Model
 
             if ($details !== []) {
                 $task->recordActivity('updated', $details);
-
-                if (array_key_exists('assignee_id', $details) && $task->assignee_id !== null) {
-                    $task->notifyParticipants('assigned', [$task->assignee_id]);
-                }
-
-                if (array_key_exists('reviewer_id', $details) && $task->reviewer_id !== null) {
-                    $task->notifyParticipants('review_assigned', [$task->reviewer_id]);
-                }
-
-                if (array_intersect(array_keys($details), ['title', 'project_status_id', 'priority', 'type', 'due_date', 'cycle_id', 'story_points']) !== []) {
-                    $task->notifyParticipants('updated', [$task->user_id, $task->assignee_id]);
-                }
             }
         });
     }
@@ -173,40 +153,22 @@ class Task extends Model
         return $this->hasMany(TaskActivity::class);
     }
 
-    public function recordActivity(string $action, array $details = []): void
+    /**
+     * Saves an activity entry now and lets listeners (such as inbox notifications) react after commit.
+     *
+     * @param  array<string, mixed>  $details
+     */
+    public function recordActivity(string $action, array $details = []): TaskActivity
     {
-        $this->activities()->create([
+        $activity = $this->activities()->create([
             'actor_id' => Auth::id(),
             'action' => $action,
             'details' => $details,
         ]);
-    }
 
-    /** @param array<int, int|null> $userIds */
-    public function notifyParticipants(string $kind, array $userIds): void
-    {
-        $actor = Auth::user();
+        TaskActivityRecorded::dispatch($activity);
 
-        if ($actor === null) {
-            return;
-        }
-
-        $recipients = User::query()
-            ->whereIn('id', array_filter(array_unique($userIds)))
-            ->whereKeyNot($actor->id)
-            ->get();
-
-        foreach ($recipients as $recipient) {
-            $recipient->notify(new TaskNotification(
-                kind: $kind,
-                taskId: $this->id,
-                projectId: $this->project_id,
-                taskTitle: $this->title,
-                projectName: $this->project()->value('name') ?? 'Project',
-                actorId: $actor->id,
-                actorName: $actor->name,
-            ));
-        }
+        return $activity;
     }
 
     private function activityValue(string $field, mixed $value): ?string

@@ -213,7 +213,6 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
                 'body' => $validated['commentBody'],
             ]);
             $task->recordActivity('commented', ['comment_id' => $comment->id]);
-            $task->notifyParticipants('commented', [$task->user_id, $task->assignee_id]);
         });
 
         $this->reset('commentBody');

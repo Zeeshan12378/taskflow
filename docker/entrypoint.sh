@@ -48,4 +48,17 @@ fi
 # write compiled views, cache files and logs.
 chown -R www-data:www-data storage bootstrap/cache
 
+# Task notifications are sent from the queue. Render's free plan has no
+# separate worker service, so run one beside Apache and restart it whenever it
+# exits (it stops itself every hour or at 128 MB to keep memory in check).
+if [ "${QUEUE_CONNECTION:-database}" != "sync" ]; then
+    (
+        while true; do
+            su -s /bin/sh www-data -c "php artisan queue:work --sleep=3 --tries=3 --max-time=3600 --memory=128 --no-interaction" \
+                || echo "Queue worker stopped, restarting." >&2
+            sleep 2
+        done
+    ) &
+fi
+
 exec "$@"
