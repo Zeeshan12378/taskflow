@@ -28,7 +28,7 @@ class InvitationNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $inviterName = $this->invitation->inviter?->name ?? 'A teammate';
+        $inviterName = $this->invitation->inviter->name ?? 'A teammate';
         $targetName = $this->invitation->targetName();
 
         return (new MailMessage)

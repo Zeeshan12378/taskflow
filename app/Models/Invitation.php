@@ -8,9 +8,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * An emailed invitation to join a team or a single project.
+ *
+ * @property Role $role
+ * @property Carbon $expires_at
+ * @property Carbon|null $accepted_at
  */
 class Invitation extends Model
 {
@@ -78,7 +83,7 @@ class Invitation extends Model
      */
     public function targetName(): string
     {
-        return $this->team?->name ?? $this->project?->name ?? 'Orbitask';
+        return $this->team->name ?? $this->project->name ?? 'Orbitask';
     }
 
     public function isFor(User $user): bool
