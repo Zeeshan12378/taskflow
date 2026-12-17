@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -36,6 +38,50 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->assertNotSame('password123', $user->password);
         $this->assertTrue(Hash::check('password123', $user->password));
+    }
+
+    public function test_registration_sends_an_email_verification_link(): void
+    {
+        Notification::fake();
+
+        Livewire::test('auth.register')
+            ->set('name', 'Ada Lovelace')
+            ->set('email', 'ada@example.com')
+            ->set('password', 'password123')
+            ->set('password_confirmation', 'password123')
+            ->call('register')
+            ->assertHasNoErrors();
+
+        $user = User::where('email', 'ada@example.com')->firstOrFail();
+
+        $this->assertFalse($user->hasVerifiedEmail());
+        Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_registrations_from_one_network_are_rate_limited(): void
+    {
+        foreach (range(1, 5) as $number) {
+            Livewire::test('auth.register')
+                ->set('name', 'Person '.$number)
+                ->set('email', "person{$number}@example.com")
+                ->set('password', 'password123')
+                ->set('password_confirmation', 'password123')
+                ->call('register')
+                ->assertHasNoErrors();
+
+            auth()->logout();
+        }
+
+        Livewire::test('auth.register')
+            ->set('name', 'Person 6')
+            ->set('email', 'person6@example.com')
+            ->set('password', 'password123')
+            ->set('password_confirmation', 'password123')
+            ->call('register')
+            ->assertHasErrors(['email'])
+            ->assertSee('Too many accounts were created from this network');
+
+        $this->assertDatabaseMissing('users', ['email' => 'person6@example.com']);
     }
 
     public function test_registration_regenerates_the_session(): void

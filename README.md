@@ -7,6 +7,8 @@ For an AI-oriented architecture and continuation guide, read [docs/AI_HANDOFF.md
 ## What is implemented
 
 - Session-based registration, login, logout, profile, and account settings, including theme preference.
+- Password reset by email and email address verification. Unverified users see a reminder with a resend button; app pages are not blocked. Configure a real `MAIL_MAILER` in production so these emails arrive.
+- Rate limits on sign-in, sign-up (5 accounts per network per hour), password reset requests, and verification emails. Every web response carries browser security headers, plus HSTS over HTTPS.
 - Dashboard with project and task summaries.
 - Teams with owners, admins, and members. Team members inherit access to team projects; projects can also grant direct access.
 - Projects with overview, board, list, sprint-grouped task list, calendar, reports, and settings views. Reports include task distributions, recent activity and completion trends. Projects have configurable workflow columns and a completion column.
@@ -87,6 +89,7 @@ The test suite uses SQLite in memory through `phpunit.xml` and `RefreshDatabase`
 | `/` | Public landing page |
 | `/features`, `/about` | Public product pages |
 | `/register`, `/login` | Guest authentication |
+| `/forgot-password`, `/reset-password/{token}` | Password reset |
 | `/dashboard` | Authenticated summary |
 | `/teams`, `/teams/{team}` | Team membership and cycle management |
 | `/projects` | Project list |

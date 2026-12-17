@@ -159,10 +159,11 @@ class DemoSeeder extends Seeder
         $now = CarbonImmutable::now();
         $password = Hash::make(self::PASSWORD);
 
-        $people = collect(self::PEOPLE)->map(fn (array $person): User => User::query()->create([
+        $people = collect(self::PEOPLE)->map(fn (array $person): User => User::query()->forceCreate([
             'name' => $person['name'],
             'email' => $person['email'],
             'password' => $password,
+            'email_verified_at' => $now,
         ]));
 
         Carbon::setTestNow($now->subDays(38));
