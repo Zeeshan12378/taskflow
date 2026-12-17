@@ -23,8 +23,15 @@ new class extends Component
 
     public string $commentBody = '';
 
-    public function mount(int $projectId, int $taskId): void
+    /**
+     * True inside the task modal, where comments and activity share one side panel.
+     */
+    #[Locked]
+    public bool $panel = false;
+
+    public function mount(int $projectId, int $taskId, bool $panel = false): void
     {
+        $this->panel = $panel;
         $task = Project::query()->accessibleTo(auth()->user())->findOrFail($projectId)->tasks()->findOrFail($taskId);
         $this->authorize('view', $task);
         $this->projectId = $projectId;
@@ -97,6 +104,46 @@ new class extends Component
 ?>
 
 <div>
+    @if ($panel)
+        <section x-data="{ tab: 'comments' }" class="flex flex-col rounded-3xl bg-slate-100 p-3" aria-label="Task discussion and history">
+            <div class="flex gap-1 rounded-full bg-white/70 p-1 text-sm font-semibold" role="tablist">
+                <button type="button" role="tab" x-on:click="tab = 'comments'" x-bind:aria-selected="tab === 'comments'" x-bind:class="tab === 'comments' ? 'bg-white text-slate-900 shadow-soft' : 'text-slate-500 hover:text-slate-800'" class="flex-1 rounded-full px-3 py-1.5 transition">Comments · {{ $this->comments->count() }}</button>
+                <button type="button" role="tab" x-on:click="tab = 'activity'" x-bind:aria-selected="tab === 'activity'" x-bind:class="tab === 'activity' ? 'bg-white text-slate-900 shadow-soft' : 'text-slate-500 hover:text-slate-800'" class="flex-1 rounded-full px-3 py-1.5 transition">All activity</button>
+            </div>
+
+            <ol x-show="tab === 'comments'" class="mt-3 max-h-[28rem] space-y-3 overflow-y-auto px-1" aria-label="Comments">
+                @forelse ($this->comments as $comment)
+                    @php($isMine = $comment->user_id === auth()->id())
+                    <li wire:key="task-panel-comment-{{ $comment->id }}" @class(['flex items-start gap-2', 'flex-row-reverse' => $isMine])>
+                        <span class="mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-800" aria-hidden="true">{{ mb_strtoupper(mb_substr($comment->user?->name ?? '?', 0, 1)) }}</span>
+                        <div @class(['min-w-0 max-w-[85%] rounded-2xl px-3.5 py-2.5 shadow-soft', 'rounded-tr-md bg-indigo-600 text-white' => $isMine, 'rounded-tl-md bg-white text-slate-700' => ! $isMine])>
+                            <p @class(['text-xs font-semibold', 'text-white/80' => $isMine, 'text-slate-900' => ! $isMine])>{{ $comment->user?->name ?? 'Former member' }} <time class="ml-1 font-normal opacity-70" datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->diffForHumans(short: true) }}</time></p>
+                            <div class="rich-text-output mt-1 break-words text-sm leading-6">{!! \App\Support\RichText::sanitize($comment->body) !!}</div>
+                        </div>
+                    </li>
+                @empty
+                    <li class="rounded-2xl bg-white/70 px-4 py-6 text-center text-sm text-slate-500">No comments yet. Start the conversation below.</li>
+                @endforelse
+            </ol>
+
+            <ol x-show="tab === 'activity'" x-cloak class="mt-3 max-h-[28rem] space-y-3 overflow-y-auto px-2" aria-label="Activity">
+                @forelse ($this->activities as $activity)
+                    <li wire:key="task-panel-activity-{{ $activity->id }}" class="flex gap-3">
+                        <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-500" aria-hidden="true"></span>
+                        <div class="min-w-0"><p class="text-sm text-slate-700"><span class="font-semibold text-slate-900">{{ $activity->actor?->name ?? 'System' }}</span> {{ $activity->summary() }}</p><time class="block text-xs text-slate-500" datetime="{{ $activity->created_at->toIso8601String() }}">{{ $activity->created_at->diffForHumans() }}</time></div>
+                    </li>
+                @empty
+                    <li class="text-sm text-slate-500">No activity yet.</li>
+                @endforelse
+            </ol>
+
+            <form wire:submit="addComment" class="mt-3 rounded-2xl bg-white p-2 shadow-soft">
+                <x-rich-text-editor model="commentBody" :value="$commentBody" id="commentBodyPanel" label="Add a comment" placeholder="Write a comment..." min-height="4rem" compact />
+                @error('commentBody') <p class="mt-1 px-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                <div class="mt-2 flex justify-end"><button type="submit" wire:loading.attr="disabled" wire:target="addComment" class="rounded-full bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"><span wire:loading.remove wire:target="addComment">Send</span><span wire:loading wire:target="addComment">Sending...</span></button></div>
+            </form>
+        </section>
+    @else
         <section class="mt-6 grid gap-6 lg:grid-cols-2" aria-label="Task discussion and history">
             <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
                 <h2 class="text-lg font-semibold text-slate-900">Comments</h2>
@@ -130,4 +177,5 @@ new class extends Component
                 </ol>
             </div>
         </section>
+    @endif
 </div>
