@@ -1,6 +1,12 @@
 {
     "$schema": "https://openapi.vercel.sh/vercel.json",
     "framework": "container",
+    "git": {
+        "deploymentEnabled": {
+            "claude/**": false,
+            "dependabot/**": false
+        }
+    },
     "crons": [
         { "path": "/cron/snapshot-cycles", "schedule": "0 23 * * *" },
         { "path": "/cron/generate-recurring-tasks", "schedule": "5 0 * * *" },
