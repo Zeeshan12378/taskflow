@@ -1,7 +1,9 @@
 <?php
 
+use App\Actions\Invitations\InvitePerson;
 use App\Enums\StatusCategory;
 use App\Enums\Role;
+use App\Models\Invitation;
 use App\Models\Project;
 use App\Models\ProjectStatus;
 use App\Models\User;
@@ -60,17 +62,27 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
             : Project::query()->accessibleTo(auth()->user())->with(['team.members', 'members', 'user'])->findOrFail($this->projectId);
     }
 
-    public function addMember(): void
+    public function addMember(InvitePerson $invitePerson): void
     {
         $project = Project::query()->accessibleTo(auth()->user())->findOrFail($this->projectId);
         $this->authorize('update', $project);
 
         $validated = $this->validate([
-            'memberEmail' => ['required', 'email', 'max:255', Rule::exists('users', 'email')],
+            'memberEmail' => ['required', 'email', 'max:255'],
             'memberRole' => ['required', Rule::in(Role::assignableValues())],
         ]);
 
-        $member = User::query()->where('email', $validated['memberEmail'])->firstOrFail();
+        $member = User::query()->whereRaw('lower(email) = ?', [mb_strtolower($validated['memberEmail'])])->first();
+
+        if ($member === null) {
+            $invitePerson->handle($project, $validated['memberEmail'], Role::from($validated['memberRole']), auth()->user());
+            $this->reset('memberEmail');
+            $this->memberRole = 'member';
+            $this->memberMessage = 'Invitation sent to '.$validated['memberEmail'].'. They’ll get access after they create an account.';
+            unset($this->pendingInvitations);
+
+            return;
+        }
 
         if ($member->id === $project->user_id || $project->members()->whereKey($member->id)->exists()) {
             $this->addError('memberEmail', 'This person already has direct project access.');
@@ -89,6 +101,24 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
         $this->memberRole = 'member';
         $this->memberMessage = $member->name.' was added to this project.';
         unset($this->project);
+    }
+
+    #[Computed]
+    public function pendingInvitations()
+    {
+        return $this->projectId === null
+            ? collect()
+            : Invitation::query()->pending()->where('project_id', $this->projectId)->latest()->get();
+    }
+
+    public function revokeInvitation(int $invitationId): void
+    {
+        $project = Project::query()->accessibleTo(auth()->user())->findOrFail($this->projectId);
+        $this->authorize('update', $project);
+
+        Invitation::query()->pending()->where('project_id', $project->id)->whereKey($invitationId)->delete();
+        $this->memberMessage = 'Invitation revoked.';
+        unset($this->pendingInvitations);
     }
 
     public function removeMember(int $memberId): void
@@ -497,7 +527,7 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
                 <div class="mt-3 rounded-lg border border-slate-200 p-4 dark:border-slate-800"><h3 class="text-sm font-semibold text-slate-900 dark:text-white">Project owner</h3><p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $this->project->user->name }} <span class="text-xs text-slate-500">({{ $this->project->user->email }})</span></p></div>
                 <div class="mt-3 rounded-lg border border-slate-200 p-4 dark:border-slate-800"><h3 class="text-sm font-semibold text-slate-900 dark:text-white">Additional project members</h3>
                     @if ($this->project->members->isNotEmpty())
-                        <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800">@foreach ($this->project->members as $member)<li wire:key="settings-project-member-{{ $member->id }}" class="flex items-center justify-between gap-3 py-2"><span class="min-w-0"><span class="block truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ $member->name }}</span><span class="block truncate text-xs text-slate-500 dark:text-slate-400">{{ $member->email }} · {{ ucfirst($member->pivot->role) }}</span></span><button type="button" wire:click="removeMember({{ $member->id }})" wire:confirm="Remove {{ $member->name }}’s direct access to this project?" class="shrink-0 rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">Remove</button></li>@endforeach</ul>
+                        <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800">@foreach ($this->project->members as $member)<li wire:key="settings-project-member-{{ $member->id }}" class="flex items-center justify-between gap-3 py-2"><span class="min-w-0"><span class="block truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ $member->name }}</span><span class="block truncate text-xs text-slate-500 dark:text-slate-400">{{ $member->email }} · {{ ucfirst($member->pivot->role) }}</span></span><button type="button" wire:click="removeMember({{ $member->id }})" wire:confirm="Remove {{ $member->name }}’s direct access to this project?" class="shrink-0 rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">Remove</button></li>@endforeach</ul>@if ($this->pendingInvitations->isNotEmpty())<h3 class="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Pending invitations</h3><ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800">@foreach ($this->pendingInvitations as $invitation)<li wire:key="project-invitation-{{ $invitation->id }}" class="flex items-center justify-between gap-3 py-2"><span class="min-w-0"><span class="block truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ $invitation->email }}</span><span class="block text-xs text-slate-500 dark:text-slate-400">{{ $invitation->role->label() }} · expires {{ $invitation->expires_at->diffForHumans() }}</span></span><button type="button" wire:click="revokeInvitation({{ $invitation->id }})" class="shrink-0 rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">Revoke</button></li>@endforeach</ul>@endif
                     @else
                         <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">No additional people have direct project access.</p>
                     @endif
@@ -505,7 +535,7 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
                 @if ($memberMessage)<p role="status" class="mt-3 text-sm text-emerald-700 dark:text-emerald-300">{{ $memberMessage }}</p>@endif
             </div>
             @can('update', $this->project)
-                <aside class="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900"><h2 class="text-base font-semibold text-slate-900 dark:text-white">Share with a person</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Add an existing Orbitask account to this project only.</p><form wire:submit="addMember" class="mt-4 space-y-3"><div><label for="member-email" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Account email</label><input id="member-email" type="email" wire:model="memberEmail" required placeholder="person@example.com" @error('memberEmail') aria-invalid="true" aria-describedby="project-member-email-error" @enderror class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">@error('memberEmail')<p id="project-member-email-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div><div><label for="member-role" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Project role</label><select id="member-role" wire:model="memberRole" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"><option value="member">Member</option><option value="viewer">Viewer (read and comment only)</option><option value="admin">Admin</option></select></div><button type="submit" wire:loading.attr="disabled" wire:target="addMember" class="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"><span wire:loading.remove wire:target="addMember">Add project member</span><span wire:loading wire:target="addMember">Adding...</span></button></form></aside>
+                <aside class="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900"><h2 class="text-base font-semibold text-slate-900 dark:text-white">Share with a person</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Give one person access to this project only. Anyone without an Orbitask account gets an email invitation.</p><form wire:submit="addMember" class="mt-4 space-y-3"><div><label for="member-email" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Email</label><input id="member-email" type="email" wire:model="memberEmail" required placeholder="person@example.com" @error('memberEmail') aria-invalid="true" aria-describedby="project-member-email-error" @enderror class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">@error('memberEmail')<p id="project-member-email-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div><div><label for="member-role" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Project role</label><select id="member-role" wire:model="memberRole" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"><option value="member">Member</option><option value="viewer">Viewer (read and comment only)</option><option value="admin">Admin</option></select></div><button type="submit" wire:loading.attr="disabled" wire:target="addMember" class="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"><span wire:loading.remove wire:target="addMember">Add or invite</span><span wire:loading wire:target="addMember">Adding...</span></button></form></aside>
             @endcan
         </section>
         @can('delete', $this->project)

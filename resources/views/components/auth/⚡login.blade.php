@@ -52,7 +52,7 @@ new #[Layout('layouts.app')] #[Title('Sign in · Orbitask')] class extends Compo
 
         session()->regenerate();
 
-        $this->redirectRoute('dashboard');
+        $this->redirectIntended(default: route('dashboard'));
     }
 };
 ?>

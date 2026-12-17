@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AcceptInvitationLink;
 use App\Http\Controllers\RunScheduledTask;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,10 @@ Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $requ
 })
     ->middleware(['auth', 'signed', 'throttle:6,1'])
     ->name('verification.verify');
+
+Route::get('/invitations/{token}', AcceptInvitationLink::class)
+    ->middleware('throttle:20,1')
+    ->name('invitations.accept');
 
 Route::livewire('/dashboard', 'dashboard.index')
     ->middleware('auth')

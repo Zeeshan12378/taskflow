@@ -25,6 +25,14 @@ new #[Layout('layouts.app')] #[Title('Create your account · Orbitask')] class e
      */
     private const MAX_REGISTRATIONS_PER_HOUR = 5;
 
+    /**
+     * An invitation link sends people here with the invited address filled in.
+     */
+    public function mount(): void
+    {
+        $this->email = (string) request()->query('email', '');
+    }
+
     public function register(): void
     {
         $throttleKey = 'register|'.request()->ip();
@@ -55,7 +63,7 @@ new #[Layout('layouts.app')] #[Title('Create your account · Orbitask')] class e
 
         session()->regenerate();
 
-        $this->redirectRoute('dashboard');
+        $this->redirectIntended(default: route('dashboard'));
     }
 };
 ?>
