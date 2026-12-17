@@ -23,16 +23,16 @@ class CheckInTest extends TestCase
         $this->travel(-3)->days();
         $old = $this->createTask($project, 'Pick a font', ['assignee_id' => $sara->id]);
         $this->actingAs($sara);
-        $old->update(['project_status_id' => $this->status($project, 'Complete')->id]);
+        $old->update(['project_status_id' => $this->statusNamed($project, 'Complete')->id]);
         $this->travelBack();
 
         $shipped = $this->createTask($project, 'Ship the hero section', ['assignee_id' => $sara->id]);
-        $shipped->update(['project_status_id' => $this->status($project, 'Complete')->id]);
-        $this->createTask($project, 'Write the pricing copy', ['assignee_id' => $sara->id, 'project_status_id' => $this->status($project, 'In Progress')->id]);
-        $this->createTask($project, 'Fix the signup bug', ['assignee_id' => $sara->id, 'project_status_id' => $this->status($project, 'Blocked')->id, 'blocked_reason' => 'Waiting on API keys']);
-        $waiting = $this->createTask($project, 'Launch the blog', ['assignee_id' => $sara->id, 'project_status_id' => $this->status($project, 'In Progress')->id]);
+        $shipped->update(['project_status_id' => $this->statusNamed($project, 'Complete')->id]);
+        $this->createTask($project, 'Write the pricing copy', ['assignee_id' => $sara->id, 'project_status_id' => $this->statusNamed($project, 'In Progress')->id]);
+        $this->createTask($project, 'Fix the signup bug', ['assignee_id' => $sara->id, 'project_status_id' => $this->statusNamed($project, 'Blocked')->id, 'blocked_reason' => 'Waiting on API keys']);
+        $waiting = $this->createTask($project, 'Launch the blog', ['assignee_id' => $sara->id, 'project_status_id' => $this->statusNamed($project, 'In Progress')->id]);
         $waiting->blockedBy()->attach($this->createTask($project, 'Approve the blog design')->id);
-        $this->createTask($project, 'Someone else is on this', ['assignee_id' => $owner->id, 'project_status_id' => $this->status($project, 'In Progress')->id]);
+        $this->createTask($project, 'Someone else is on this', ['assignee_id' => $owner->id, 'project_status_id' => $this->statusNamed($project, 'In Progress')->id]);
 
         $checkIn = CheckIn::for($sara);
 
@@ -49,7 +49,7 @@ class CheckInTest extends TestCase
     public function test_the_dashboard_and_team_page_show_check_ins(): void
     {
         [$team, $owner, $sara, $project] = $this->teamWithProject();
-        $this->createTask($project, 'Write the pricing copy', ['assignee_id' => $sara->id, 'project_status_id' => $this->status($project, 'In Progress')->id]);
+        $this->createTask($project, 'Write the pricing copy', ['assignee_id' => $sara->id, 'project_status_id' => $this->statusNamed($project, 'In Progress')->id]);
         $sara->startFocus(25);
 
         Livewire::actingAs($sara)
@@ -71,7 +71,7 @@ class CheckInTest extends TestCase
         [$team, $owner, $sara, $project] = $this->teamWithProject();
         $private = $sara->projects()->create(['name' => 'Side project']);
         $private->statuses()->createMany(Project::DEFAULT_WORKFLOW_STATUSES);
-        $this->createTask($private, 'Secret side work', ['assignee_id' => $sara->id, 'project_status_id' => $this->status($private, 'In Progress')->id]);
+        $this->createTask($private, 'Secret side work', ['assignee_id' => $sara->id, 'project_status_id' => $this->statusNamed($private, 'In Progress')->id]);
 
         Livewire::actingAs($owner)
             ->test('teams.show', ['team' => $team->id])
@@ -94,7 +94,7 @@ class CheckInTest extends TestCase
         return [$team, $owner, $sara, $project];
     }
 
-    private function status(Project $project, string $name): ProjectStatus
+    private function statusNamed(Project $project, string $name): ProjectStatus
     {
         return $project->statuses()->where('name', $name)->firstOrFail();
     }
