@@ -104,7 +104,7 @@ class Project extends Model
     {
         $workspace = $user->currentWorkspace();
 
-        return $query->accessibleTo($user)
+        return $this->scopeAccessibleTo($query, $user)
             ->when($workspace !== null, fn (Builder $query) => $query->where('team_id', $workspace?->id));
     }
 
