@@ -3,8 +3,10 @@
 use App\Actions\Cycles\CompleteCycle;
 use App\Actions\Cycles\PlanCycle;
 use App\Actions\Cycles\StartCycle;
+use App\Actions\Invitations\InvitePerson;
 use App\Enums\CycleStartResult;
 use App\Enums\Role;
+use App\Models\Invitation;
 use App\Models\Team;
 use App\Models\Cycle;
 use App\Support\RichText;
@@ -55,6 +57,7 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
         $this->teamId = $record->id;
         $this->name = $record->name;
         $this->description = $record->description ?? '';
+        $this->statusMessage = session('status');
         $this->cycleGoals = $record->cycles()->where('status', 'planned')->pluck('goal', 'id')->map(fn ($goal) => $goal ?? '')->all();
     }
 
@@ -252,26 +255,36 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
         unset($this->team);
     }
 
-    public function addMember(): void
+    public function addMember(InvitePerson $invitePerson): void
     {
         $team = $this->team;
         $this->authorize('update', $team);
 
         $validated = $this->validate([
-            'memberEmail' => ['required', 'email', 'max:255', Rule::exists('users', 'email')],
+            'memberEmail' => ['required', 'email', 'max:255'],
             'memberRole' => ['required', Rule::in(Role::assignableValues())],
         ]);
 
-        $member = User::query()->where('email', $validated['memberEmail'])->firstOrFail();
-
-        if ($team->members()->whereKey($member->id)->exists()) {
-            $this->addError('memberEmail', 'This person is already in the team.');
+        if ($validated['memberRole'] === Role::Admin->value && auth()->id() !== $team->owner_id) {
+            $this->addError('memberRole', 'Only the team owner can add another team admin.');
 
             return;
         }
 
-        if ($member->id !== $team->owner_id && $validated['memberRole'] === 'admin' && auth()->id() !== $team->owner_id) {
-            $this->addError('memberRole', 'Only the team owner can add another team admin.');
+        $member = User::query()->whereRaw('lower(email) = ?', [mb_strtolower($validated['memberEmail'])])->first();
+
+        if ($member === null) {
+            $invitePerson->handle($team, $validated['memberEmail'], Role::from($validated['memberRole']), auth()->user());
+            $this->reset('memberEmail');
+            $this->memberRole = 'member';
+            $this->statusMessage = 'Invitation sent to '.$validated['memberEmail'].'. They’ll join the team after they create an account.';
+            unset($this->pendingInvitations);
+
+            return;
+        }
+
+        if ($team->members()->whereKey($member->id)->exists()) {
+            $this->addError('memberEmail', 'This person is already in the team.');
 
             return;
         }
@@ -308,6 +321,22 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
         $team->members()->updateExistingPivot($memberId, ['role' => $role]);
         $this->feedback('Team role updated.');
         unset($this->team);
+    }
+
+    #[Computed]
+    public function pendingInvitations()
+    {
+        return Invitation::query()->pending()->where('team_id', $this->teamId)->latest()->get();
+    }
+
+    public function revokeInvitation(int $invitationId): void
+    {
+        $team = $this->team;
+        $this->authorize('update', $team);
+
+        Invitation::query()->pending()->where('team_id', $team->id)->whereKey($invitationId)->delete();
+        $this->feedback('Invitation revoked.');
+        unset($this->pendingInvitations);
     }
 
     public function removeMember(int $memberId): void
@@ -516,12 +545,12 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
                 </section>
 
                 <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                    <h2 class="text-base font-semibold text-slate-900 dark:text-white">Add an existing member</h2>
-                    <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">They need a Orbitask account. They’ll see all projects assigned to this team.</p>
+                    <h2 class="text-base font-semibold text-slate-900 dark:text-white">Add or invite a member</h2>
+                    <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">People with an Orbitask account join right away. Anyone else gets an email invitation. Members see all projects assigned to this team.</p>
                     <form wire:submit="addMember" class="mt-4 space-y-3">
-                        <div><label for="member-email" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Account email</label><input id="member-email" type="email" wire:model="memberEmail" required placeholder="person@example.com" @error('memberEmail') aria-invalid="true" aria-describedby="member-email-error" @enderror class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">@error('memberEmail')<p id="member-email-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                        <div><label for="member-email" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Email</label><input id="member-email" type="email" wire:model="memberEmail" required placeholder="person@example.com" @error('memberEmail') aria-invalid="true" aria-describedby="member-email-error" @enderror class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">@error('memberEmail')<p id="member-email-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
                         <div><label for="member-role" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Role</label><select id="member-role" wire:model="memberRole" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"><option value="member">Member</option><option value="viewer">Viewer (read and comment only)</option>@if (auth()->id() === $this->team->owner_id)<option value="admin">Admin</option>@endif</select>@error('memberRole')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="addMember" class="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"><span wire:loading.remove wire:target="addMember">Add to team</span><span wire:loading wire:target="addMember">Adding...</span></button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="addMember" class="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"><span wire:loading.remove wire:target="addMember">Add or invite</span><span wire:loading wire:target="addMember">Adding...</span></button>
                     </form>
                 </section>
             @endcan
@@ -545,6 +574,19 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
                         </li>
                     @endforeach
                 </ul>
+                @if ($this->pendingInvitations->isNotEmpty())
+                    <h3 class="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Pending invitations</h3>
+                    <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
+                        @foreach ($this->pendingInvitations as $invitation)
+                            <li wire:key="team-invitation-{{ $invitation->id }}" class="flex items-center justify-between gap-3 py-2">
+                                <span class="min-w-0"><span class="block truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ $invitation->email }}</span><span class="block text-xs text-slate-500 dark:text-slate-400">{{ $invitation->role->label() }} · expires {{ $invitation->expires_at->diffForHumans() }}</span></span>
+                                @can('update', $this->team)
+                                    <button type="button" wire:click="revokeInvitation({{ $invitation->id }})" class="shrink-0 rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">Revoke</button>
+                                @endcan
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </section>
         </aside>
     </div>

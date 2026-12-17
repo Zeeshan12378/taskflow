@@ -7,6 +7,7 @@ For an AI-oriented architecture and continuation guide, read [docs/AI_HANDOFF.md
 ## What is implemented
 
 - Session-based registration, login, logout, profile, and account settings, including theme preference.
+- Roles (Owner, Admin, Member, Viewer) on teams and projects, and email invitations for people without an account. Invitation links expire after 7 days and only work for the invited address.
 - Password reset by email and email address verification. Unverified users see a reminder with a resend button; app pages are not blocked. Configure a real `MAIL_MAILER` in production so these emails arrive.
 - Rate limits on sign-in, sign-up (5 accounts per network per hour), password reset requests, and verification emails. Every web response carries browser security headers, plus HSTS over HTTPS.
 - Dashboard with project and task summaries.
@@ -125,7 +126,7 @@ Orbitask runs on Vercel's Container runtime (beta, all plans) with a Neon Postgr
    - `APP_KEY`: the output of `php artisan key:generate --show`
    - `CRON_SECRET`: a random string of letters and numbers, 16 characters or more
    - `DEMO_DATA`: `true` to keep a demo workspace refreshed every night (optional)
-   - `MAIL_MAILER` and its credentials, to send real password-reset and verification e-mails (optional; the default writes e-mails to the logs)
+   - `MAIL_MAILER` and its credentials, to send real invitation, password-reset and verification e-mails (optional; the default writes e-mails to the logs). Any SMTP provider with a free tier works, for example `MAIL_MAILER=smtp` with Brevo or Resend SMTP credentials
 4. In GitHub, go to **Settings → Secrets and variables → Actions** and add `PRODUCTION_DATABASE_URL` with the value of `DATABASE_URL_UNPOOLED`. Then run the **Migrate production database** workflow, ticking *Load the demo workspace* if you want one. After that, the workflow runs on its own whenever a merge to `main` adds a migration.
 5. Deploy. Every push to `main` deploys to production, and every pull request gets a preview URL.
 
