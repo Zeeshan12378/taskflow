@@ -254,7 +254,7 @@ class TasksTest extends TestCase
                 'from' => '0 of 2 checklist items complete',
                 'to' => '1 of 2 checklist items complete',
             ],
-            $task->activities()->latest()->firstOrFail()->details['checklist'],
+            $task->activities()->latest('id')->firstOrFail()->details['checklist'],
         );
     }
 
