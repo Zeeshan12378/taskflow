@@ -83,6 +83,7 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
         $query = $this->project->tasks()->withCount([
             'subtasks',
             'subtasks as completed_subtasks_count' => fn (Builder $query) => $query->whereHas('status', fn (Builder $status) => $status->where('is_complete', true)),
+            'blockedBy as open_blockers_count' => fn (Builder $query) => $query->whereHas('status', fn (Builder $status) => $status->where('is_complete', false)),
         ])->with([
             'status',
             'assignee:id,name',
@@ -672,6 +673,7 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
                                 ])>{{ $task->priority }}</span>
                             </div>
                             <span class="mt-2 mr-1 inline-flex font-mono text-[11px] font-medium text-slate-500">{{ $task->issueKey($this->project) }}</span><span class="mt-2 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-700">{{ $task->type }}</span>
+                            @if ($task->open_blockers_count > 0 && ! $task->status->is_complete)<span title="Waiting on other tasks to finish" class="ml-1 mt-2 inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Waiting on {{ $task->open_blockers_count }}</span>@endif
                             @if ($task->subtasks_count > 0)<span title="Subtasks done" class="ml-1 mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700"><svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 4a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm4 6a1 1 0 0 1 1-1h8a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1Zm0 6a1 1 0 0 1 1-1h8a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1Z" clip-rule="evenodd" /></svg>{{ $task->completed_subtasks_count }}/{{ $task->subtasks_count }}<span class="sr-only"> subtasks done</span></span>@endif
                             @if ($task->story_points)<span class="ml-1 mt-2 inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700">{{ $task->story_points }} pts</span>@endif
                             @if ($task->labels->isNotEmpty())

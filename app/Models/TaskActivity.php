@@ -54,6 +54,7 @@ class TaskActivity extends Model
             'github_url' => 'GitHub reference',
             'checklist' => 'checklist',
             'labels' => 'labels',
+            'blocked_by' => 'blocked by',
         ];
 
         return collect($this->details ?? [])

@@ -46,6 +46,45 @@ class NotifyTaskParticipants
                 ));
             }
         }
+
+        $this->notifyUnblockedAssignees($activity, $task, $actor, $projectName);
+    }
+
+    /**
+     * When a task is finished, tells the assignee of every task that was waiting
+     * only on it (and other finished tasks) that their work can start.
+     */
+    private function notifyUnblockedAssignees(TaskActivity $activity, Task $task, User $actor, string $projectName): void
+    {
+        if ($activity->action !== 'updated' || ! array_key_exists('project_status_id', $activity->details ?? [])) {
+            return;
+        }
+
+        if (! $task->status->is_complete) {
+            return;
+        }
+
+        $unblocked = $task->blocking()
+            ->with('assignee')
+            ->whereNotNull('assignee_id')
+            ->whereDoesntHave('blockedBy.status', fn ($status) => $status->where('is_complete', false))
+            ->get();
+
+        foreach ($unblocked as $waiting) {
+            if ($waiting->assignee === null || $waiting->assignee->is($actor)) {
+                continue;
+            }
+
+            $waiting->assignee->notify(new TaskNotification(
+                kind: 'unblocked',
+                taskId: $waiting->id,
+                projectId: $waiting->project_id,
+                taskTitle: $waiting->title,
+                projectName: $projectName,
+                actorId: $actor->id,
+                actorName: $actor->name,
+            ));
+        }
     }
 
     /**

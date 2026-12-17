@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class Task extends Model
 {
@@ -166,6 +167,57 @@ class Task extends Model
     public function canHaveSubtasks(): bool
     {
         return $this->depth() < self::MAX_DEPTH;
+    }
+
+    /**
+     * Tasks that must be done before this one can finish.
+     *
+     * @return BelongsToMany<Task, $this>
+     */
+    public function blockedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(Task::class, 'task_dependencies', 'task_id', 'blocking_task_id')->withTimestamps();
+    }
+
+    /**
+     * Tasks waiting for this one.
+     *
+     * @return BelongsToMany<Task, $this>
+     */
+    public function blocking(): BelongsToMany
+    {
+        return $this->belongsToMany(Task::class, 'task_dependencies', 'blocking_task_id', 'task_id')->withTimestamps();
+    }
+
+    /**
+     * True when linking this task as blocked by $blocker would close a loop,
+     * because $blocker already waits on this task, directly or through others.
+     */
+    public function wouldCreateDependencyCycle(Task $blocker): bool
+    {
+        if ($blocker->is($this)) {
+            return true;
+        }
+
+        $visited = [];
+        $frontier = [$blocker->id];
+
+        while ($frontier !== []) {
+            if (in_array($this->id, $frontier, true)) {
+                return true;
+            }
+
+            $visited = array_merge($visited, $frontier);
+            $frontier = DB::table('task_dependencies')
+                ->whereIn('task_id', $frontier)
+                ->whereNotIn('blocking_task_id', $visited)
+                ->distinct()
+                ->pluck('blocking_task_id')
+                ->map(fn (mixed $id): int => (int) $id)
+                ->all();
+        }
+
+        return false;
     }
 
     /** @return BelongsTo<ProjectStatus, $this> */
