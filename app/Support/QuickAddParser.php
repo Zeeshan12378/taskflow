@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Carbon\CarbonImmutable;
+use Carbon\Exceptions\InvalidFormatException;
 
 /**
  * Reads a one-line task such as "Fix login bug @sara tomorrow !high #web".
@@ -91,8 +92,12 @@ class QuickAddParser
 
     private static function dateFromIso(string $value): ?CarbonImmutable
     {
-        $date = CarbonImmutable::createFromFormat('!Y-m-d', $value);
+        try {
+            $date = CarbonImmutable::createFromFormat('!Y-m-d', $value);
+        } catch (InvalidFormatException) {
+            return null;
+        }
 
-        return $date !== false && $date->format('Y-m-d') === $value ? $date : null;
+        return $date?->format('Y-m-d') === $value ? $date : null;
     }
 }
