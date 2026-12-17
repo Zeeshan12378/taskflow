@@ -852,6 +852,7 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
                 </fieldset>
 
                 <livewire:tasks.subtasks :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-subtasks-'.$taskId" />
+                <livewire:tasks.dependencies :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-dependencies-'.$taskId" />
             </div>
             <div class="lg:sticky lg:top-20 lg:self-start">
                 <fieldset @disabled($readOnly) class="m-0 min-w-0 border-0 p-0">
@@ -1159,6 +1160,7 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
     @if ($taskId)
         @unless ($modal)
             <livewire:tasks.subtasks :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-subtasks-'.$taskId" />
+            <livewire:tasks.dependencies :project-id="$projectId" :task-id="$taskId" :modal="$modal" :key="'task-dependencies-'.$taskId" />
         @endunless
         <div @class(['px-5 pb-8 sm:px-8' => $modal])>
             <livewire:tasks.discussion :project-id="$projectId" :task-id="$taskId" :key="'task-discussion-'.$taskId" />
