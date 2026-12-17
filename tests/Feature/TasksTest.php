@@ -683,11 +683,15 @@ class TasksTest extends TestCase
             ->call('saveDetailField', 'githubUrl')
             ->assertHasNoErrors()
             ->assertSee('https://github.com/taskflow/app/pull/42')
-            ->assertSee('set GitHub reference to https://github.com/taskflow/app/pull/42')
+            ->assertDispatched('task-modal-refresh')
             ->call('editDetailField', 'githubUrl')
             ->set('githubUrl', '')
             ->call('saveDetailField', 'githubUrl')
-            ->assertHasNoErrors()
+            ->assertHasNoErrors();
+
+        Livewire::actingAs($user)
+            ->test('tasks.discussion', ['projectId' => $project->id, 'taskId' => $task->id])
+            ->assertSee('set GitHub reference to https://github.com/taskflow/app/pull/42')
             ->assertSee('cleared GitHub reference');
 
         $this->assertDatabaseHas('tasks', ['id' => $task->id, 'github_url' => null]);
@@ -885,6 +889,23 @@ class TasksTest extends TestCase
             ->assertSee('changed priority from Medium to Urgent');
     }
 
+    public function test_task_discussion_shows_new_activity_when_the_form_saves_a_change(): void
+    {
+        $user = User::factory()->create();
+        $project = $this->createProject($user);
+        $task = $this->createTask($user, $project, ['title' => 'Refresh timeline']);
+
+        $discussion = Livewire::actingAs($user)
+            ->test('tasks.discussion', ['projectId' => $project->id, 'taskId' => $task->id])
+            ->assertDontSee('changed priority');
+
+        $this->actingAs($user);
+        $task->update(['priority' => 'urgent']);
+
+        $discussion->dispatch('task-modal-refresh')
+            ->assertSee('changed priority from Medium to Urgent');
+    }
+
     public function test_project_member_can_comment_and_comment_is_recorded_in_activity(): void
     {
         $owner = User::factory()->create();
@@ -894,7 +915,7 @@ class TasksTest extends TestCase
         $task = $this->createTask($owner, $project, ['title' => 'Discuss implementation']);
 
         Livewire::actingAs($member)
-            ->test('tasks.form', ['project' => $project->id, 'task' => $task->id])
+            ->test('tasks.discussion', ['projectId' => $project->id, 'taskId' => $task->id])
             ->set('commentBody', 'I can take this review.')
             ->call('addComment')
             ->assertHasNoErrors()

@@ -23,7 +23,7 @@ class RecurringTaskSchedulesTest extends TestCase
         $template = $this->createTemplate($project, $user);
 
         Livewire::actingAs($user)
-            ->test('tasks.form', ['project' => $project->id])
+            ->test('tasks.weekly-schedules', ['projectId' => $project->id])
             ->set('recurringTemplateId', (string) $template->id)
             ->set('recurringWeekday', '1')
             ->call('saveRecurringTaskSchedule')
@@ -108,14 +108,14 @@ class RecurringTaskSchedulesTest extends TestCase
         $schedule = $this->createSchedule($project, $owner);
 
         Livewire::actingAs($member)
-            ->test('tasks.form', ['project' => $project->id])
+            ->test('tasks.weekly-schedules', ['projectId' => $project->id])
             ->set('recurringTemplateId', (string) $template->id)
             ->set('recurringWeekday', '1')
             ->call('saveRecurringTaskSchedule')
             ->assertForbidden();
 
         Livewire::actingAs($member)
-            ->test('tasks.form', ['project' => $project->id])
+            ->test('tasks.weekly-schedules', ['projectId' => $project->id])
             ->call('toggleRecurringTaskSchedule', $schedule->id)
             ->assertForbidden();
 
@@ -131,7 +131,7 @@ class RecurringTaskSchedulesTest extends TestCase
         $template = $this->createTemplate($otherProject, $user);
 
         Livewire::actingAs($user)
-            ->test('tasks.form', ['project' => $project->id])
+            ->test('tasks.weekly-schedules', ['projectId' => $project->id])
             ->set('recurringTemplateId', (string) $template->id)
             ->set('recurringWeekday', '1')
             ->call('saveRecurringTaskSchedule')
@@ -147,7 +147,7 @@ class RecurringTaskSchedulesTest extends TestCase
         $project = $this->createProject($user);
         $schedule = $this->createSchedule($project, $user, ['next_run_on' => '2026-11-02']);
 
-        $component = Livewire::actingAs($user)->test('tasks.form', ['project' => $project->id]);
+        $component = Livewire::actingAs($user)->test('tasks.weekly-schedules', ['projectId' => $project->id]);
         $component->call('toggleRecurringTaskSchedule', $schedule->id)
             ->assertHasNoErrors()
             ->assertSee('Weekly task schedule paused.');

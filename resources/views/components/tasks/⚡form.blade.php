@@ -66,12 +66,6 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
 
     public string $templateMessage = '';
 
-    public string $recurringTemplateId = '';
-
-    public string $recurringWeekday = '';
-
-    public string $commentBody = '';
-
     public bool $modal = false;
 
     public bool $editingTitle = false;
@@ -154,12 +148,6 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
     }
 
     #[Computed]
-    public function comments()
-    {
-        return $this->task?->comments()->with('user')->latest()->limit(50)->get()->reverse()->values() ?? collect();
-    }
-
-    #[Computed]
     public function taskTemplates()
     {
         return $this->project->taskTemplates()->get();
@@ -169,55 +157,6 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
     public function projectLabels()
     {
         return $this->project->labels()->get();
-    }
-
-    #[Computed]
-    public function recurringTaskSchedules()
-    {
-        return $this->project->recurringTaskSchedules()->get();
-    }
-
-    #[Computed]
-    public function activities()
-    {
-        return $this->task?->activities()->with('actor')->latest()->latest('id')->limit(50)->get() ?? collect();
-    }
-
-    public function addComment(): void
-    {
-        $task = $this->task;
-        abort_if($task === null, 404);
-        $this->authorize('comment', $task);
-
-        $this->commentBody = RichText::sanitize($this->commentBody);
-
-        if (RichText::isEmpty($this->commentBody)) {
-            $this->addError('commentBody', 'Write a comment before posting.');
-
-            return;
-        }
-
-        $validated = $this->validate([
-            'commentBody' => ['required', 'string', 'max:20000'],
-        ]);
-
-        if (mb_strlen(RichText::plainText($validated['commentBody'])) > 5000) {
-            $this->addError('commentBody', 'The comment may not be greater than 5000 characters.');
-
-            return;
-        }
-
-        DB::transaction(function () use ($task, $validated): void {
-            $comment = $task->comments()->create([
-                'user_id' => auth()->id(),
-                'body' => $validated['commentBody'],
-            ]);
-            $task->recordActivity('commented', ['comment_id' => $comment->id]);
-        });
-
-        $this->reset('commentBody');
-        $this->resetValidation('commentBody');
-        unset($this->comments, $this->activities);
     }
 
     public function mount(int $project, ?int $task = null, bool $modal = false): void
@@ -302,7 +241,7 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
         $this->{$field} = $value ?? '';
         $this->editingTitle = false;
         $this->editingDescription = false;
-        unset($this->task, $this->activities);
+        unset($this->task);
         $this->dispatch('task-modal-refresh');
     }
 
@@ -378,6 +317,7 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
 
         $this->templateName = '';
         $this->templateMessage = 'Task template saved.';
+        $this->dispatch('task-templates-changed');
         $this->resetValidation('templateName');
         unset($this->taskTemplates);
     }
@@ -417,7 +357,7 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
         $task->update(['checklist' => $validated['checklistItems'] ?? []]);
         $this->checklistItems = $task->refresh()->checklist ?? [];
         $this->resetValidation('checklistItems');
-        unset($this->task, $this->activities);
+        unset($this->task);
         $this->dispatch('task-modal-refresh');
     }
 
@@ -427,6 +367,7 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
         $this->authorize('update', $project);
         $project->taskTemplates()->findOrFail($templateId)->delete();
         $this->templateMessage = 'Task template deleted.';
+        $this->dispatch('task-templates-changed');
         unset($this->taskTemplates);
     }
 
@@ -470,79 +411,6 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
         ));
         $this->labelMessage = 'Project label deleted.';
         unset($this->projectLabels, $this->task);
-    }
-
-    public function saveRecurringTaskSchedule(): void
-    {
-        abort_if($this->taskId !== null, 404);
-
-        $project = $this->project;
-        $this->authorize('update', $project);
-        $validated = $this->validate([
-            'recurringTemplateId' => [
-                'required',
-                'integer',
-                Rule::exists('task_templates', 'id')->where('project_id', $project->id),
-            ],
-            'recurringWeekday' => ['required', 'integer', Rule::in(range(0, 6))],
-        ]);
-        $template = $project->taskTemplates()->findOrFail($validated['recurringTemplateId']);
-        $nextRunOn = today()->addDay();
-
-        while ($nextRunOn->dayOfWeek !== (int) $validated['recurringWeekday']) {
-            $nextRunOn->addDay();
-        }
-
-        $project->recurringTaskSchedules()->create([
-            'created_by' => auth()->id(),
-            'template_name' => $template->name,
-            'title' => $template->title,
-            'description' => $template->description,
-            'type' => $template->type,
-            'priority' => $template->priority,
-            'story_points' => $template->story_points,
-            'checklist' => $this->templateChecklist($template->checklist ?? []),
-            'weekday' => $validated['recurringWeekday'],
-            'next_run_on' => $nextRunOn->toDateString(),
-        ]);
-
-        $this->recurringTemplateId = '';
-        $this->recurringWeekday = '';
-        $this->templateMessage = 'Weekly task schedule created.';
-        $this->resetValidation(['recurringTemplateId', 'recurringWeekday']);
-        unset($this->recurringTaskSchedules);
-    }
-
-    public function toggleRecurringTaskSchedule(int $scheduleId): void
-    {
-        $project = $this->project;
-        $this->authorize('update', $project);
-        $schedule = $project->recurringTaskSchedules()->findOrFail($scheduleId);
-        $isActive = ! $schedule->is_active;
-        $attributes = ['is_active' => $isActive];
-
-        if (! $isActive) {
-            $nextRunOn = $schedule->next_run_on->copy();
-
-            while ($nextRunOn->lte(today())) {
-                $nextRunOn->addWeek();
-            }
-
-            $attributes['next_run_on'] = $nextRunOn->toDateString();
-        }
-
-        $schedule->update($attributes);
-        $this->templateMessage = $schedule->is_active ? 'Weekly task schedule resumed.' : 'Weekly task schedule paused.';
-        unset($this->recurringTaskSchedules);
-    }
-
-    public function deleteRecurringTaskSchedule(int $scheduleId): void
-    {
-        $project = $this->project;
-        $this->authorize('update', $project);
-        $project->recurringTaskSchedules()->findOrFail($scheduleId)->delete();
-        $this->templateMessage = 'Weekly task schedule deleted.';
-        unset($this->recurringTaskSchedules);
     }
 
     public function editDetailField(string $field): void
@@ -648,7 +516,7 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
         $task->update($attributes);
         $this->{$field} = $value === null ? '' : (string) $value;
         $this->editingDetailField = null;
-        unset($this->task, $this->activities);
+        unset($this->task);
         $this->dispatch('task-modal-refresh');
     }
 
@@ -1054,54 +922,7 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
                 @endif
             </section>
 
-            @if (! $taskId)
-                <section class="space-y-3 rounded-lg border border-slate-200 p-4 dark:border-slate-700" aria-label="Create weekly task schedule">
-                    <div>
-                        <h2 class="text-sm font-medium text-slate-900 dark:text-slate-200">Create a weekly task schedule</h2>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">The first task is created on the next selected weekday and gets that date as its due date. Schedules repeat until paused or deleted.</p>
-                    </div>
-                    <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.7fr)_auto]">
-                        <div>
-                            <label for="recurringTemplateId" class="sr-only">Template for recurring tasks</label>
-                            <select id="recurringTemplateId" wire:model="recurringTemplateId" @error('recurringTemplateId') aria-describedby="recurring-template-error" aria-invalid="true" @enderror class="block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
-                                <option value="">Choose a saved template</option>
-                                @foreach ($this->taskTemplates as $template)
-                                    <option value="{{ $template->id }}">{{ $template->name }}</option>
-                                @endforeach
-                            </select>
-                            @error('recurringTemplateId') <p id="recurring-template-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="recurringWeekday" class="sr-only">Weekly weekday</label>
-                            <select id="recurringWeekday" wire:model="recurringWeekday" @error('recurringWeekday') aria-describedby="recurring-weekday-error" aria-invalid="true" @enderror class="block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
-                                <option value="">Choose a weekday</option>
-                                @foreach (['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as $weekday => $weekdayName)
-                                    <option value="{{ $weekday }}">{{ $weekdayName }}</option>
-                                @endforeach
-                            </select>
-                            @error('recurringWeekday') <p id="recurring-weekday-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                        </div>
-                        <button type="button" wire:click="saveRecurringTaskSchedule" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">Create schedule</button>
-                    </div>
-                </section>
-            @endif
-
-            @if ($this->recurringTaskSchedules->isNotEmpty())
-                <ul class="space-y-2" aria-label="Weekly task schedules">
-                    @foreach ($this->recurringTaskSchedules as $schedule)
-                        <li wire:key="recurring-task-schedule-{{ $schedule->id }}" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3 dark:border-slate-700">
-                            <div>
-                                <p class="text-sm font-medium text-slate-900 dark:text-slate-100">{{ $schedule->template_name }} · Every {{ $schedule->next_run_on->format('l') }}</p>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $schedule->is_active ? 'Next task: '.$schedule->next_run_on->format('M j, Y') : 'Paused' }}</p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" wire:click="toggleRecurringTaskSchedule({{ $schedule->id }})" class="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">{{ $schedule->is_active ? 'Pause' : 'Resume' }}</button>
-                                <button type="button" wire:click="deleteRecurringTaskSchedule({{ $schedule->id }})" wire:confirm="Delete this weekly task schedule?" class="rounded-md px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:text-red-400 dark:hover:bg-red-950">Delete</button>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
+            <livewire:tasks.weekly-schedules :project-id="$projectId" :can-create="$taskId === null" :key="'weekly-schedules-'.$projectId" />
         @endcan
 
         @if ($templateMessage !== '')
@@ -1291,38 +1112,6 @@ new #[Layout('layouts.app')] #[Title('Task · TaskFlow')] class extends Componen
     @endif
 
     @if ($taskId)
-        <section class="mt-6 grid gap-6 lg:grid-cols-2" aria-label="Task discussion and history">
-            <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Comments</h2>
-                <form wire:submit="addComment" class="mt-4">
-                    <x-rich-text-editor model="commentBody" :value="$commentBody" id="commentBody" label="Add a comment" placeholder="Add context or a question..." min-height="6rem" />
-                    @error('commentBody') <p id="comment-body-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                    <div class="mt-3 flex justify-end"><button type="submit" wire:loading.attr="disabled" wire:target="addComment" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"><span wire:loading.remove wire:target="addComment">Comment</span><span wire:loading wire:target="addComment">Posting...</span></button></div>
-                </form>
-                <ol class="mt-5 space-y-4">
-                    @forelse ($this->comments as $comment)
-                        <li wire:key="task-comment-{{ $comment->id }}" class="border-t border-slate-100 pt-4 dark:border-slate-800">
-                            <div class="flex items-baseline justify-between gap-3"><p class="text-sm font-semibold text-slate-900 dark:text-white">{{ $comment->user?->name ?? 'Former member' }}</p><time class="shrink-0 text-xs text-slate-500 dark:text-slate-400" datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->diffForHumans() }}</time></div>
-                            <div class="rich-text-output mt-2 break-words text-sm leading-6 text-slate-700 dark:text-slate-300">{!! \App\Support\RichText::sanitize($comment->body) !!}</div>
-                        </li>
-                    @empty
-                        <li class="border-t border-slate-100 pt-4 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">No comments yet.</li>
-                    @endforelse
-                </ol>
-            </div>
-
-            <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Activity</h2>
-                <ol class="mt-4 space-y-4">
-                    @forelse ($this->activities as $activity)
-                        <li wire:key="task-activity-{{ $activity->id }}" class="flex gap-3 border-l border-slate-200 pl-4 dark:border-slate-700">
-                            <div class="min-w-0"><p class="text-sm text-slate-700 dark:text-slate-300"><span class="font-semibold text-slate-900 dark:text-white">{{ $activity->actor?->name ?? 'System' }}</span> {{ $activity->summary() }}</p><time class="mt-1 block text-xs text-slate-500 dark:text-slate-400" datetime="{{ $activity->created_at->toIso8601String() }}">{{ $activity->created_at->diffForHumans() }}</time></div>
-                        </li>
-                    @empty
-                        <li class="text-sm text-slate-500 dark:text-slate-400">No activity yet.</li>
-                    @endforelse
-                </ol>
-            </div>
-        </section>
+        <livewire:tasks.discussion :project-id="$projectId" :task-id="$taskId" :key="'task-discussion-'.$taskId" />
     @endif
 </main>
