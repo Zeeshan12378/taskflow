@@ -57,9 +57,10 @@
                     </div>
                     <div class="flex items-center gap-3">
                         <livewire:quick-add />
-                        <a href="{{ route('notifications.index') }}" wire:navigate aria-label="Notifications{{ auth()->user()->unreadNotifications()->exists() ? ', unread items': ''}}" @class(['relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600', 'bg-indigo-50 text-indigo-600'=> request()->routeIs('notifications.*')])>
+                        <livewire:focus-mode />
+                        <a href="{{ route('notifications.index') }}" wire:navigate aria-label="Notifications{{ auth()->user()->visibleUnreadNotifications()->exists() ? ', unread items': ''}}" @class(['relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600', 'bg-indigo-50 text-indigo-600'=> request()->routeIs('notifications.*')])>
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-                            @if (auth()->user()->unreadNotifications()->exists())
+                            @if (auth()->user()->visibleUnreadNotifications()->exists())
                                 <span class="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-indigo-500 ring-2 ring-slate-50"><span class="sr-only">Unread notifications</span></span>
                             @endif
                         </a>

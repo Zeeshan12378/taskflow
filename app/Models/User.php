@@ -10,9 +10,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon|null $focus_started_at
+ * @property Carbon|null $focus_until
+ */
 #[Fillable(['name', 'email', 'password', 'theme'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
@@ -97,6 +104,46 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'focus_started_at' => 'datetime',
+            'focus_until' => 'datetime',
         ];
+    }
+
+    public function isFocusing(): bool
+    {
+        return $this->focus_until !== null && $this->focus_until->isFuture();
+    }
+
+    /**
+     * Holds new notifications for the given number of minutes.
+     */
+    public function startFocus(int $minutes): void
+    {
+        $this->forceFill([
+            'focus_started_at' => $this->isFocusing() ? $this->focus_started_at : now(),
+            'focus_until' => now()->addMinutes($minutes),
+        ])->save();
+    }
+
+    public function endFocus(): void
+    {
+        $this->forceFill(['focus_started_at' => null, 'focus_until' => null])->save();
+    }
+
+    /**
+     * Unread notifications the person should see now: while focusing, the
+     * ones that arrived during focus wait until it ends.
+     *
+     * @return MorphMany<DatabaseNotification, $this>
+     */
+    public function visibleUnreadNotifications(): MorphMany
+    {
+        $notifications = $this->unreadNotifications();
+
+        if ($this->isFocusing()) {
+            $notifications->where('created_at', '<', $this->focus_started_at);
+        }
+
+        return $notifications;
     }
 }

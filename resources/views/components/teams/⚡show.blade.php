@@ -108,6 +108,21 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
         return \App\Support\TeamPulse::workloadFor($this->team->members->pluck('id')->all());
     }
 
+    /**
+     * Each member's check-in for this team's projects, written from their tasks.
+     *
+     * @return array<int, array{user: User, done: \Illuminate\Database\Eloquent\Collection<int, Task>, doing: \Illuminate\Database\Eloquent\Collection<int, Task>, blocked: \Illuminate\Database\Eloquent\Collection<int, Task>}>
+     */
+    #[Computed]
+    public function checkIns(): array
+    {
+        $projectIds = $this->team->projects()->pluck('id')->all();
+
+        return $this->team->members()->orderBy('name')->get()
+            ->map(fn (User $member): array => ['user' => $member, ...\App\Support\CheckIn::for($member, $projectIds)])
+            ->all();
+    }
+
     #[Computed]
     public function quietCredit()
     {
@@ -546,6 +561,39 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
                     <div class="mt-5 rounded-2xl border border-dashed border-slate-300 px-5 py-8 text-center"><p class="text-sm text-slate-500">No team projects yet.</p><a href="{{ route('projects.create') }}?team={{ $this->team->id }}" wire:navigate class="mt-3 inline-flex rounded-lg px-3 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50">Create the first project</a></div>
                 @endif
             </section>
+
+            <section class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft" aria-labelledby="team-check-ins-heading">
+                <h2 id="team-check-ins-heading" class="text-lg font-semibold text-slate-900">Daily check-ins</h2>
+                <p class="mt-1 text-sm text-slate-500">Written from everyone's tasks since yesterday, so nobody has to type a stand-up.</p>
+                <ul class="mt-4 space-y-3">
+                    @foreach ($this->checkIns as $checkIn)
+                        <li wire:key="check-in-{{ $checkIn['user']->id }}" class="rounded-2xl bg-slate-50 px-4 py-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-semibold text-slate-900">{{ $checkIn['user']->name }}</span>
+                                @if ($checkIn['user']->isFocusing())
+                                    <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">Focusing · back in {{ (int) ceil(now()->diffInMinutes($checkIn['user']->focus_until)) }} min</span>
+                                @endif
+                            </div>
+                            @if ($checkIn['done']->isEmpty() && $checkIn['doing']->isEmpty() && $checkIn['blocked']->isEmpty())
+                                <p class="mt-1 text-sm text-slate-500">No task activity since yesterday.</p>
+                            @else
+                                <dl class="mt-2 grid gap-2 text-sm sm:grid-cols-3">
+                                    @foreach (['done' => 'Done', 'doing' => 'Working on', 'blocked' => 'Blocked'] as $key => $heading)
+                                        <div class="min-w-0">
+                                            <dt @class(['text-xs font-semibold', 'text-emerald-700' => $key === 'done', 'text-indigo-600' => $key === 'doing', 'text-red-600' => $key === 'blocked'])>{{ $heading }}</dt>
+                                            @forelse ($checkIn[$key] as $task)
+                                                <dd class="truncate text-slate-700"><a href="{{ route('projects.tasks.edit', ['project' => $task->project_id, 'task' => $task->id]) }}" wire:navigate class="hover:text-indigo-700 focus:outline-none focus-visible:underline"><span class="font-mono text-[11px] text-slate-500">{{ $task->issueKey($task->project) }}</span> {{ $task->title }}</a></dd>
+                                            @empty
+                                                <dd class="text-slate-400">Nothing</dd>
+                                            @endforelse
+                                        </div>
+                                    @endforeach
+                                </dl>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
         </div>
 
         <aside class="space-y-6">
@@ -590,7 +638,7 @@ new #[Layout('layouts.app')] #[Title('Team · Orbitask')] class extends Componen
                 <ul class="mt-3 divide-y divide-slate-100">
                     @foreach ($this->membersWithWorkload as $member)
                         <li wire:key="team-member-{{ $member->id }}" class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                            <div class="flex min-w-0 items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-700">{{ strtoupper(substr($member->name, 0, 1)) }}</span><span class="min-w-0"><span class="block truncate text-sm font-medium text-slate-900">{{ $member->name }}@if ($member->id === auth()->id()) <span class="text-xs text-slate-500">(you)</span>@endif</span><span class="block truncate text-xs text-slate-500">{{ $member->email }} · {{ $member->team_open_tasks_count }} open · {{ $member->team_overdue_tasks_count }} overdue</span>@if ($this->memberCapacity[$member->id]['busy'] ?? false)<span title="{{ $this->memberCapacity[$member->id]['open_tasks'] }} open tasks, {{ $this->memberCapacity[$member->id]['week_points'] }} points due this week" class="mt-1 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">At capacity</span>@endif</span></div>
+                            <div class="flex min-w-0 items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-700">{{ strtoupper(substr($member->name, 0, 1)) }}</span><span class="min-w-0"><span class="block truncate text-sm font-medium text-slate-900">{{ $member->name }}@if ($member->id === auth()->id()) <span class="text-xs text-slate-500">(you)</span>@endif</span><span class="block truncate text-xs text-slate-500">{{ $member->email }} · {{ $member->team_open_tasks_count }} open · {{ $member->team_overdue_tasks_count }} overdue</span>@if ($member->isFocusing())<span class="mr-1 mt-1 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">Focusing · back in {{ (int) ceil(now()->diffInMinutes($member->focus_until)) }} min</span>@endif @if ($this->memberCapacity[$member->id]['busy'] ?? false)<span title="{{ $this->memberCapacity[$member->id]['open_tasks'] }} open tasks, {{ $this->memberCapacity[$member->id]['week_points'] }} points due this week" class="mt-1 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">At capacity</span>@endif</span></div>
                             <div class="flex shrink-0 items-center gap-2">
                                 @if ($member->id === $this->team->owner_id)
                                     <span class="text-xs font-semibold text-indigo-600">Owner</span>

@@ -5,6 +5,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Computed;
 use App\Models\Project;
 use App\Models\Task;
+use App\Support\CheckIn;
 use Livewire\Component;
 
 new #[Layout('layouts.app')] #[Title('Dashboard · Orbitask')] class extends Component
@@ -63,6 +64,19 @@ new #[Layout('layouts.app')] #[Title('Dashboard · Orbitask')] class extends Com
             ->orderBy('due_date')
             ->limit(4)
             ->get();
+    }
+
+    /**
+     * Today's stand-up for the signed-in person, written from their tasks in this workspace.
+     *
+     * @return array{done: \Illuminate\Database\Eloquent\Collection<int, Task>, doing: \Illuminate\Database\Eloquent\Collection<int, Task>, blocked: \Illuminate\Database\Eloquent\Collection<int, Task>}
+     */
+    #[Computed]
+    public function checkIn(): array
+    {
+        $projectIds = Project::query()->inCurrentWorkspace(auth()->user())->pluck('id')->all();
+
+        return CheckIn::for(auth()->user(), $projectIds);
     }
 };
 ?>
@@ -181,4 +195,44 @@ new #[Layout('layouts.app')] #[Title('Dashboard · Orbitask')] class extends Com
                 @endif
             </section>
         </div>
+
+        @php
+            $checkIn = $this->checkIn;
+            $checkInSections = ['done' => 'Done since yesterday', 'doing' => 'Working on', 'blocked' => 'Blocked'];
+        @endphp
+        <section class="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft" aria-labelledby="check-in-heading" x-data="{ copied: false }">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 id="check-in-heading" class="font-display text-lg font-bold text-slate-900">Your check-in</h2>
+                    <p class="mt-1 text-sm text-slate-500">Written from your tasks, so you can skip the stand-up typing. Your team sees it on the team page.</p>
+                </div>
+                <button type="button" x-on:click="navigator.clipboard.writeText($refs.checkInText.value).then(() => { copied = true; setTimeout(() => copied = false, 2000) })" class="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                    <span x-show="! copied">Copy as text</span>
+                    <span x-show="copied" x-cloak>Copied</span>
+                </button>
+                <textarea x-ref="checkInText" class="hidden" aria-hidden="true" tabindex="-1">{{ CheckIn::asText($checkIn) }}</textarea>
+            </div>
+            <div class="mt-5 grid gap-5 md:grid-cols-3">
+                @foreach ($checkInSections as $key => $heading)
+                    <div>
+                        <h3 @class([
+                            'text-xs font-semibold uppercase tracking-[0.14em]',
+                            'text-emerald-700' => $key === 'done',
+                            'text-indigo-600' => $key === 'doing',
+                            'text-red-600' => $key === 'blocked',
+                        ])>{{ $heading }}</h3>
+                        <ul class="mt-2 space-y-1.5">
+                            @forelse ($checkIn[$key] as $task)
+                                <li wire:key="check-in-{{ $key }}-{{ $task->id }}" class="flex min-w-0 gap-2 text-sm">
+                                    <span class="shrink-0 font-mono text-[11px] leading-5 text-slate-500">{{ $task->issueKey($task->project) }}</span>
+                                    <a href="{{ route('projects.tasks.edit', ['project' => $task->project_id, 'task' => $task->id]) }}" wire:navigate class="truncate text-slate-800 hover:text-indigo-700 focus:outline-none focus-visible:underline">{{ $task->title }}</a>
+                                </li>
+                            @empty
+                                <li class="text-sm text-slate-400">Nothing</li>
+                            @endforelse
+                        </ul>
+                    </div>
+                @endforeach
+            </div>
+        </section>
     </main>
