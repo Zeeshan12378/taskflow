@@ -438,7 +438,7 @@ new #[Layout('layouts.app')] #[Title('Tasks · Orbitask')] class extends Compone
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" wire:click="openTask({{ $task->id }})" class="max-w-full truncate text-left text-sm font-semibold text-slate-900 hover:text-indigo-600 focus:outline-none focus-visible:underline dark:text-white dark:hover:text-indigo-400">{{ $task->title }}</button>
-                                <span class="text-xs text-slate-400">#{{ $task->id }}</span>
+                                <span class="font-mono text-xs text-slate-400">{{ $task->issueKey() }}</span>
                             </div>
                             <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                                 <a href="{{ route('projects.board', $task->project) }}" wire:navigate class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">{{ $task->project->name }}</a>

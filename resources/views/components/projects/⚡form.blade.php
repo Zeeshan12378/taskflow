@@ -26,6 +26,8 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
 
     public string $description = '';
 
+    public string $projectKey = '';
+
     public string $status = 'active';
 
     public string $teamId = '';
@@ -146,7 +148,7 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
 
     public function startEditingField(string $field): void
     {
-        abort_unless(in_array($field, ['name', 'description', 'status', 'teamId'], true), 404);
+        abort_unless(in_array($field, ['name', 'projectKey', 'description', 'status', 'teamId'], true), 404);
         $project = Project::query()->accessibleTo(auth()->user())->findOrFail($this->projectId);
         $this->authorize('update', $project);
         $this->editingField = $field;
@@ -155,12 +157,13 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
 
     public function cancelEditingField(string $field): void
     {
-        abort_unless(in_array($field, ['name', 'description', 'status', 'teamId'], true), 404);
+        abort_unless(in_array($field, ['name', 'projectKey', 'description', 'status', 'teamId'], true), 404);
         $project = Project::query()->accessibleTo(auth()->user())->findOrFail($this->projectId);
         $this->authorize('update', $project);
 
         $this->{$field} = match ($field) {
             'name' => $project->name,
+            'projectKey' => (string) $project->key,
             'description' => $project->description ?? '',
             'status' => $project->status,
             'teamId' => (string) ($project->team_id ?? ''),
@@ -171,18 +174,21 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
 
     public function saveField(string $field): void
     {
-        abort_unless(in_array($field, ['name', 'description', 'status', 'teamId'], true), 404);
+        abort_unless(in_array($field, ['name', 'projectKey', 'description', 'status', 'teamId'], true), 404);
         $project = Project::query()->accessibleTo(auth()->user())->findOrFail($this->projectId);
         $this->authorize('update', $project);
 
         if ($field === 'name') {
             $this->name = trim($this->name);
+        } elseif ($field === 'projectKey') {
+            $this->projectKey = strtoupper(trim($this->projectKey));
         } elseif ($field === 'description') {
             $this->description = RichText::sanitize($this->description);
         }
 
         $rules = match ($field) {
             'name' => ['name' => ['required', 'string', 'max:120']],
+            'projectKey' => ['projectKey' => ['required', 'string', 'regex:/^[A-Z][A-Z0-9]{1,9}$/']],
             'description' => ['description' => ['nullable', 'string', 'max:10000']],
             'status' => ['status' => ['required', Rule::in(['active', 'archived'])]],
             'teamId' => ['teamId' => ['nullable', 'integer', Rule::exists('team_members', 'team_id')->where('user_id', auth()->id())]],
@@ -195,7 +201,9 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
             return;
         }
 
-        if ($field === 'teamId') {
+        if ($field === 'projectKey') {
+            $project->update(['key' => $validated['projectKey']]);
+        } elseif ($field === 'teamId') {
             $nextTeamId = blank($validated['teamId']) ? null : (int) $validated['teamId'];
 
             if ($project->team_id !== $nextTeamId && $this->hasTasksInTeamCycles($project)) {
@@ -212,7 +220,11 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
         }
 
         $this->editingField = null;
-        $this->projectMessage = ucfirst($field === 'teamId' ? 'team' : $field).' updated.';
+        $this->projectMessage = match ($field) {
+            'teamId' => 'Team updated.',
+            'projectKey' => 'Task key updated. Tasks now show '.$validated['projectKey'].'-1, '.$validated['projectKey'].'-2 and so on.',
+            default => ucfirst($field).' updated.',
+        };
         $this->resetValidation($field);
         unset($this->project);
     }
@@ -237,6 +249,7 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
 
         $this->projectId = $record->id;
         $this->name = $record->name;
+        $this->projectKey = (string) $record->key;
         $this->description = $record->description ?? '';
         $this->status = $record->status;
         $this->teamId = (string) ($record->team_id ?? '');
@@ -494,6 +507,7 @@ new #[Layout('layouts.app')] #[Title('Project details · Orbitask')] class exten
             <div class="mb-4"><h2 class="text-lg font-semibold text-slate-900 dark:text-white">Project profile</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Select a value to change that setting.</p></div>
             <div class="divide-y divide-slate-100 dark:divide-slate-800">
                 <div class="grid gap-2 py-4 sm:grid-cols-[10rem_minmax(0,1fr)]"><h3 class="pt-2 text-sm font-medium text-slate-600 dark:text-slate-400">Project name</h3>@if ($editingField === 'name')<div><div class="flex items-start gap-2"><input id="projectName" type="text" wire:model="name" maxlength="120" autofocus @error('name') aria-invalid="true" @enderror class="min-w-0 flex-1 rounded-lg border border-indigo-400 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none ring-4 ring-indigo-600/10 dark:bg-slate-950 dark:text-white"><button type="button" wire:click="saveField('name')" aria-label="Save project name" class="rounded-lg bg-indigo-600 px-3 py-2 text-white hover:bg-indigo-700">✓</button><button type="button" wire:click="cancelEditingField('name')" aria-label="Cancel project name edit" class="rounded-lg border border-slate-300 px-3 py-2 text-slate-600 dark:border-slate-700 dark:text-slate-300">×</button></div>@error('name')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>@else<button type="button" wire:click="startEditingField('name')" class="group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800"><span class="font-medium text-slate-900 dark:text-white">{{ $this->project->name }}</span><span class="text-xs text-indigo-600 opacity-0 group-hover:opacity-100 dark:text-indigo-400">Edit</span></button>@endif</div>
+                <div class="grid gap-2 py-4 sm:grid-cols-[10rem_minmax(0,1fr)]"><h3 class="pt-2 text-sm font-medium text-slate-600 dark:text-slate-400">Task key</h3>@if ($editingField === 'projectKey')<div><div class="flex items-start gap-2"><input id="projectKey" type="text" wire:model="projectKey" maxlength="10" autofocus aria-describedby="project-key-help" @error('projectKey') aria-invalid="true" @enderror class="min-w-0 flex-1 rounded-lg border border-indigo-400 bg-white px-3 py-2.5 font-mono text-sm uppercase text-slate-900 outline-none ring-4 ring-indigo-600/10 dark:bg-slate-950 dark:text-white"><button type="button" wire:click="saveField('projectKey')" aria-label="Save task key" class="rounded-lg bg-indigo-600 px-3 py-2 text-white hover:bg-indigo-700">✓</button><button type="button" wire:click="cancelEditingField('projectKey')" aria-label="Cancel task key edit" class="rounded-lg border border-slate-300 px-3 py-2 text-slate-600 dark:border-slate-700 dark:text-slate-300">×</button></div><p id="project-key-help" class="mt-1 text-xs text-slate-500 dark:text-slate-400">2 to 10 letters or digits, starting with a letter.</p>@error('projectKey')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>@else<button type="button" wire:click="startEditingField('projectKey')" class="group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800"><span class="font-mono text-sm text-slate-900 dark:text-white">{{ $this->project->key }}-{{ max(1, $this->project->next_task_number - 1) }}</span><span class="text-xs text-indigo-600 opacity-0 group-hover:opacity-100 dark:text-indigo-400">Edit</span></button>@endif</div>
                 <div class="grid gap-2 py-4 sm:grid-cols-[10rem_minmax(0,1fr)]"><h3 class="pt-2 text-sm font-medium text-slate-600 dark:text-slate-400">Description</h3>@if ($editingField === 'description')<div class="min-w-0"><div class="flex items-start gap-2"><x-rich-text-editor model="description" :value="$description" id="projectDescription" label="Project description" placeholder="Add a project description..." min-height="7rem" class="min-w-0 flex-1" /><button type="button" wire:click="saveField('description')" aria-label="Save project description" class="rounded-lg bg-indigo-600 px-3 py-2 text-white hover:bg-indigo-700">✓</button><button type="button" wire:click="cancelEditingField('description')" aria-label="Cancel project description edit" class="rounded-lg border border-slate-300 px-3 py-2 text-slate-600 dark:border-slate-700 dark:text-slate-300">×</button></div>@error('description')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>@else<button type="button" wire:click="startEditingField('description')" class="group flex min-h-11 w-full items-start justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800"><span class="rich-text-output text-sm leading-6 text-slate-700 dark:text-slate-300">{!! \App\Support\RichText::sanitize($this->project->description) ?: 'Add a project description...' !!}</span><span class="shrink-0 text-xs text-indigo-600 opacity-0 group-hover:opacity-100 dark:text-indigo-400">Edit</span></button>@endif</div>
                 <div class="grid gap-2 py-4 sm:grid-cols-[10rem_minmax(0,1fr)]"><h3 class="pt-2 text-sm font-medium text-slate-600 dark:text-slate-400">Project status</h3>@if ($editingField === 'status')<div><div class="flex items-start gap-2"><select id="projectStatus" wire:model="status" class="min-w-0 flex-1 rounded-lg border border-indigo-400 bg-white px-3 py-2.5 text-sm dark:bg-slate-950 dark:text-white"><option value="active">Active</option><option value="archived">Archived</option></select><button type="button" wire:click="saveField('status')" aria-label="Save project status" class="rounded-lg bg-indigo-600 px-3 py-2 text-white hover:bg-indigo-700">✓</button><button type="button" wire:click="cancelEditingField('status')" aria-label="Cancel project status edit" class="rounded-lg border border-slate-300 px-3 py-2 text-slate-600 dark:border-slate-700 dark:text-slate-300">×</button></div>@error('status')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>@else<button type="button" wire:click="startEditingField('status')" class="group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800"><span @class(['inline-flex rounded-full px-2.5 py-1 text-xs font-medium capitalize', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300' => $this->project->status === 'active', 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' => $this->project->status === 'archived'])>{{ $this->project->status }}</span><span class="text-xs text-indigo-600 opacity-0 group-hover:opacity-100 dark:text-indigo-400">Edit</span></button>@endif</div>
                 <div class="grid gap-2 py-4 sm:grid-cols-[10rem_minmax(0,1fr)]"><h3 class="pt-2 text-sm font-medium text-slate-600 dark:text-slate-400">Team</h3>@if ($editingField === 'teamId')<div><div class="flex items-start gap-2"><select id="projectTeam" wire:model="teamId" class="min-w-0 flex-1 rounded-lg border border-indigo-400 bg-white px-3 py-2.5 text-sm dark:bg-slate-950 dark:text-white"><option value="">Personal project</option>@foreach (auth()->user()->teams()->orderBy('name')->get() as $team)<option value="{{ $team->id }}">{{ $team->name }}</option>@endforeach</select><button type="button" wire:click="saveField('teamId')" aria-label="Save project team" class="rounded-lg bg-indigo-600 px-3 py-2 text-white hover:bg-indigo-700">✓</button><button type="button" wire:click="cancelEditingField('teamId')" aria-label="Cancel project team edit" class="rounded-lg border border-slate-300 px-3 py-2 text-slate-600 dark:border-slate-700 dark:text-slate-300">×</button></div>@error('teamId')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>@else<button type="button" wire:click="startEditingField('teamId')" class="group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800"><span class="text-sm text-slate-800 dark:text-slate-200">{{ $this->project->team?->name ?? 'Personal project' }}</span><span class="text-xs text-indigo-600 opacity-0 group-hover:opacity-100 dark:text-indigo-400">Edit</span></button>@endif</div>
