@@ -63,6 +63,13 @@ class TeamPulse
      */
     public static function capacityWarning(User $user): ?string
     {
+        if ($user->isAway()) {
+            $backup = $user->awayBackup;
+
+            return $user->name.' is away until '.$user->away_until?->format('M j')
+                .($backup !== null ? '. '.$backup->name.' is covering their work.' : '.');
+        }
+
         $load = self::workloadFor([$user->id])[$user->id];
 
         if (! $load['busy']) {

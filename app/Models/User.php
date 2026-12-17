@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon|null $focus_started_at
  * @property Carbon|null $focus_until
+ * @property Carbon|null $away_until
  */
 #[Fillable(['name', 'email', 'password', 'theme'])]
 #[Hidden(['password', 'remember_token'])]
@@ -106,6 +107,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'focus_started_at' => 'datetime',
             'focus_until' => 'datetime',
+            'away_until' => 'date',
         ];
     }
 
@@ -123,6 +125,20 @@ class User extends Authenticatable implements MustVerifyEmail
             'focus_started_at' => $this->isFocusing() ? $this->focus_started_at : now(),
             'focus_until' => now()->addMinutes($minutes),
         ])->save();
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function awayBackup(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'away_backup_id');
+    }
+
+    /**
+     * Away through the end of the away_until day.
+     */
+    public function isAway(): bool
+    {
+        return $this->away_until !== null && $this->away_until->copy()->endOfDay()->isFuture();
     }
 
     public function endFocus(): void
