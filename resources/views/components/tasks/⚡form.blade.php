@@ -760,7 +760,7 @@ new #[Layout('layouts.app')] #[Title('Task · Orbitask')] class extends Componen
 
     @if ($modal && $taskId)
         <header class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/95 px-5 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 sm:px-8">
-            <p class="truncate text-sm font-medium text-slate-500 dark:text-slate-400">{{ $this->project->name }} <span class="px-1">/</span> {{ $this->task->id }}</p>
+            <p class="truncate text-sm font-medium text-slate-500 dark:text-slate-400">{{ $this->project->name }} <span class="px-1">/</span> <span class="font-mono">{{ $this->task->issueKey($this->project) }}</span></p>
             <button type="button" wire:click="$dispatch('task-modal-close')" aria-label="Close task details" class="ml-4 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xl text-slate-500 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:hover:bg-slate-800">×</button>
         </header>
         <fieldset @disabled($readOnly) class="m-0 grid min-w-0 gap-6 border-0 p-5 sm:p-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.9fr)]">

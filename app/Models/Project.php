@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class Project extends Model
 {
@@ -27,10 +29,55 @@ class Project extends Model
     protected $fillable = [
         'user_id',
         'name',
+        'key',
         'description',
         'status',
         'team_id',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Project $project): void {
+            if (blank($project->key)) {
+                $project->key = self::suggestKey((string) $project->name);
+            }
+        });
+    }
+
+    /**
+     * A short uppercase key for task numbers: initials for several words
+     * ("Website refresh" → WR), the first letters for one word ("Launch" → LAUN).
+     */
+    public static function suggestKey(string $name): string
+    {
+        $words = preg_split('/[^\pL\pN]+/u', Str::ascii($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        $key = count($words) > 1
+            ? implode('', array_map(fn (string $word): string => mb_substr($word, 0, 1), array_slice($words, 0, 4)))
+            : mb_substr($words[0] ?? '', 0, 4);
+
+        $key = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $key) ?? '');
+
+        if ($key === '' || ! ctype_alpha($key[0])) {
+            $key = 'P'.$key;
+        }
+
+        return substr(str_pad($key, 2, 'X'), 0, 10);
+    }
+
+    /**
+     * Hands out the next task number. The row lock keeps two tasks created at
+     * the same moment from getting the same number.
+     */
+    public function claimTaskNumber(): int
+    {
+        return DB::transaction(function (): int {
+            $next = (int) self::query()->whereKey($this->getKey())->lockForUpdate()->value('next_task_number');
+            self::query()->whereKey($this->getKey())->update(['next_task_number' => $next + 1]);
+
+            return max($next, 1);
+        });
+    }
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

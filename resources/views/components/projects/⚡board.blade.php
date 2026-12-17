@@ -97,9 +97,10 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
         if (trim($this->search) !== '') {
             $term = '%'.trim($this->search).'%';
             $search = trim($this->search);
+            $taskNumber = $this->taskNumberFromSearch($search);
             $query->where(fn (Builder $query) => $query->whereLike('title', $term)
                 ->orWhereLike('description', $term)
-                ->when(ctype_digit($search), fn (Builder $query) => $query->orWhereKey((int) $search)));
+                ->when($taskNumber !== null, fn (Builder $query) => $query->orWhere('number', $taskNumber)));
         }
 
         if (in_array($this->priorityFilter, Task::PRIORITIES, true)) {
@@ -179,6 +180,16 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
             ->orderByDesc('id')
             ->get()
             ->groupBy('project_status_id');
+    }
+
+    /**
+     * Reads "12", "#12" or this project's key, such as "WEB-12", as a task number.
+     */
+    private function taskNumberFromSearch(string $search): ?int
+    {
+        $pattern = '/^(?:'.preg_quote((string) $this->project->key, '/').'-|#)?(\d+)$/i';
+
+        return preg_match($pattern, $search, $matches) === 1 ? (int) $matches[1] : null;
     }
 
     #[Computed]
@@ -647,7 +658,7 @@ new #[Layout('layouts.app')] #[Title('Project board · Orbitask')] class extends
                                     'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' => $task->priority === 'low',
                                 ])>{{ $task->priority }}</span>
                             </div>
-                            <span class="mt-2 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">{{ $task->type }}</span>
+                            <span class="mt-2 mr-1 inline-flex font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400">{{ $task->issueKey($this->project) }}</span><span class="mt-2 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">{{ $task->type }}</span>
                             @if ($task->story_points)<span class="ml-1 mt-2 inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">{{ $task->story_points }} pts</span>@endif
                             @if ($task->labels->isNotEmpty())
                                 <div class="mt-2 flex flex-wrap gap-1">

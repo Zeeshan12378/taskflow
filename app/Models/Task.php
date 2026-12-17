@@ -18,6 +18,10 @@ class Task extends Model
     protected static function booted(): void
     {
         static::creating(function (Task $task): void {
+            if ($task->number === null && $task->project !== null) {
+                $task->number = $task->project->claimTaskNumber();
+            }
+
             if (! $task->isDirty('board_position')) {
                 $task->board_position = (static::query()
                     ->where('project_status_id', $task->project_status_id)
@@ -97,6 +101,15 @@ class Task extends Model
             'board_position' => 'integer',
             'checklist' => 'array',
         ];
+    }
+
+    /**
+     * The Jira-style key, such as WEB-12. Pass the project when it is already
+     * loaded elsewhere, to avoid a query per task.
+     */
+    public function issueKey(?Project $project = null): string
+    {
+        return ($project ?? $this->project)->key.'-'.$this->number;
     }
 
     /** @return BelongsTo<Project, $this> */
