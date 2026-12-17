@@ -9,7 +9,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Teams · Orbitask')] class extends Component
+new #[Layout('layouts.app')] #[Title('Teams · Orbitasks')] class extends Component
 {
     public string $name = '';
 
@@ -82,14 +82,14 @@ new #[Layout('layouts.app')] #[Title('Teams · Orbitask')] class extends Compone
             @else
                 <section class="mt-6 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
                     <h2 class="text-lg font-semibold text-slate-900">No teams yet</h2>
-                    <p class="mt-2 text-sm text-slate-500">Create a team to share projects and collaborate with other Orbitask members.</p>
+                    <p class="mt-2 text-sm text-slate-500">Create a team to share projects and collaborate with other Orbitasks members.</p>
                 </section>
             @endif
         </section>
 
         <aside class="h-fit rounded-3xl border border-slate-200 bg-white p-5 shadow-soft">
             <h2 class="text-lg font-semibold text-slate-900">Create a team</h2>
-            <p class="mt-1 text-sm text-slate-500">You’ll be its owner and can add existing Orbitask users.</p>
+            <p class="mt-1 text-sm text-slate-500">You’ll be its owner and can add existing Orbitasks users.</p>
             <form wire:submit="createTeam" class="mt-5 space-y-4">
                 <div>
                     <label for="team-name" class="block text-sm font-medium text-slate-900">Team name</label>

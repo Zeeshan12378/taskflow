@@ -19,7 +19,7 @@ class RegistrationTest extends TestCase
         $this->get(route('register'))
             ->assertOk()
             ->assertSee('Create your account')
-            ->assertSee('Orbitask');
+            ->assertSee('Orbitasks');
     }
 
     public function test_guest_can_register_and_is_logged_in(): void

@@ -152,7 +152,7 @@ class DemoSeeder extends Seeder
     private function removeDemoData(): void
     {
         $emails = array_column(self::PEOPLE, 'email');
-        // Demo accounts from before the Orbitask rename used the taskflow.dev domain.
+        // Demo accounts from before the Orbitasks rename used the taskflow.dev domain.
         $legacyEmails = str_replace('@orbitask.dev', '@taskflow.dev', $emails);
         $userIds = User::query()->whereIn('email', [...$emails, ...$legacyEmails])->pluck('id');
 

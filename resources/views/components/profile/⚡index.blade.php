@@ -4,7 +4,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Profile · Orbitask')] class extends Component
+new #[Layout('layouts.app')] #[Title('Profile · Orbitasks')] class extends Component
 {
     //
 };
@@ -19,7 +19,7 @@ new #[Layout('layouts.app')] #[Title('Profile · Orbitask')] class extends Compo
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">Account</p>
             <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-slate-900">Your profile</h1>
             <p class="mt-2 text-sm text-slate-500">
-                These are the details associated with your Orbitask account.
+                These are the details associated with your Orbitasks account.
             </p>
         </div>
 

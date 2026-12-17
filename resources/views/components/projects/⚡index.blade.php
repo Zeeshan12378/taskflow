@@ -10,7 +10,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-new #[Layout('layouts.app')] #[Title('Projects · Orbitask')] class extends Component
+new #[Layout('layouts.app')] #[Title('Projects · Orbitasks')] class extends Component
 {
     use WithPagination;
 

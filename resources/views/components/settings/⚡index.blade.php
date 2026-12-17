@@ -8,7 +8,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Settings · Orbitask')] class extends Component
+new #[Layout('layouts.app')] #[Title('Settings · Orbitasks')] class extends Component
 {
     #[Url(as: 'tab', history: true)]
     public string $activeTab = 'profile';

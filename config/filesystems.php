@@ -76,7 +76,7 @@ return [
             'request_checksum_calculation' => 'when_required',
             'response_checksum_validation' => 'when_required',
             'throw' => false,
-            'report' => false,
+            'report' => true,
         ],
 
     ],

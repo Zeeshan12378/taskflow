@@ -13,7 +13,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Project reports · Orbitask')] class extends Component
+new #[Layout('layouts.app')] #[Title('Project reports · Orbitasks')] class extends Component
 {
     #[Locked]
     public int $projectId;
@@ -78,7 +78,7 @@ new #[Layout('layouts.app')] #[Title('Project reports · Orbitask')] class exten
             ->selectRaw('type, count(*) as aggregate')
             ->groupBy('type')
             ->pluck('aggregate', 'type');
-        $colors = ['task' => '#3b82f6', 'bug' => '#ef4444', 'feature' => '#a855f7'];
+        $colors = ['task' => '#B5653F', 'bug' => '#C4463A', 'feature' => '#3F6B4E'];
 
         $items = collect(Task::TYPES)->map(fn (string $type): array => [
             'label' => ucfirst($type),
@@ -98,7 +98,7 @@ new #[Layout('layouts.app')] #[Title('Project reports · Orbitask')] class exten
             ->pluck('aggregate', 'assignee_id');
         $assigneeIds = $counts->keys()->filter()->map(fn ($id): int => (int) $id);
         $assignees = User::query()->whereKey($assigneeIds)->get(['id', 'name'])->keyBy('id');
-        $colors = ['#3b82f6', '#22c55e', '#a855f7', '#f97316', '#ec4899', '#06b6d4', '#eab308'];
+        $colors = ['#E4572E', '#3F6B4E', '#F2B33D', '#B5653F', '#B3362B', '#6A9C76', '#2A211B'];
         $items = collect();
 
         foreach ($counts as $assigneeId => $count) {

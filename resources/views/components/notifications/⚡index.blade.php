@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] #[Title('Notifications · Orbitask')] class extends Component
+new #[Layout('layouts.app')] #[Title('Notifications · Orbitasks')] class extends Component
 {
     #[Computed]
     public function notifications()

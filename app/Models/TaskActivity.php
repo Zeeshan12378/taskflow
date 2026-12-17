@@ -71,6 +71,10 @@ class TaskActivity extends Model
                 $from = $change['from'] ?? null;
                 $to = $change['to'] ?? null;
 
+                if ($field === 'blocked_by') {
+                    return $to !== null ? "marked this blocked by {$to}" : "removed the blocker {$from}";
+                }
+
                 if ($from === null) {
                     return "set {$label} to ".($to ?? 'none');
                 }
